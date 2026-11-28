@@ -212,7 +212,7 @@
                         <p class="text-sm text-slate-500 mb-2">ID Tiket (UUID) Anda:</p>
                         <div class="flex items-center justify-center gap-2 mb-4 bg-slate-50 p-3 rounded-lg border border-slate-200">
                             <code id="ticket-id" class="font-bold text-[#800000] text-sm sm:text-base">{{ session('ticket_id') }}</code>
-                            <button onclick="navigator.clipboard.writeText('{{ session('ticket_id') }}').then(() => { Swal.showValidationMessage('ID Berhasil Disalin!'); setTimeout(()=>Swal.resetValidationMessage(), 2000); })" class="bg-[#800000] text-white p-2 rounded-md hover:bg-red-900 transition flex-shrink-0" title="Salin ID">
+                            <button onclick="navigator.clipboard.writeText('{{ session('ticket_id') }}').then(() => { Swal.showValidationMessage('ID Berhasil Disalin!'); setTimeout(()=>Swal.resetValidationMessage(), 2000); })" class="bg-[#800000] text-white p-2 rounded-md hover:bg-red-900 transition flex-shrink-0" title="Salin ID Tiket">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
                             </button>
                         </div>

@@ -168,7 +168,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($users as $user)
-                    <tr class="hover:bg-slate-50/80 transition-colors">
+                    @php
+                        $rowBgClass = $loop->even ? 'bg-slate-100' : 'bg-white';
+                    @endphp
+                    <tr class="{{ $rowBgClass }} hover:bg-slate-200/45 transition-colors">
                         <!-- Nomor Urut -->
                         <td class="w-12 px-3.5 py-3.5 align-middle text-center text-xs font-semibold text-slate-500 whitespace-nowrap">
                             {{ $users->firstItem() ? $users->firstItem() + $loop->index : $loop->iteration }}
@@ -223,7 +226,7 @@
                         </td>
 
                         <!-- [ADMIN] 6. Aksi -->
-                        <td class="px-4 py-3.5 align-middle text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-slate-50/95 transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                        <td class="px-4 py-3.5 align-middle text-center whitespace-nowrap sticky right-0 {{ $rowBgClass }} transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                             <div class="flex items-center justify-center gap-2">
                                 <button type="button" 
                                         onclick="openResetPasswordModal('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}')" 
@@ -370,17 +373,9 @@
                         </td>
 
                         <!-- [UMKM] 7. Aksi -->
-                        <td class="px-4 py-3 align-top text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-slate-50/95 transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                        <td class="px-4 py-3 align-top text-center whitespace-nowrap sticky right-0 {{ $rowBgClass }} transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                             <div class="flex items-center justify-center gap-1.5">
                                 @if($user->umkmProfile)
-                                <!-- Tombol Pintas Tambah Produk untuk UMKM ini -->
-                                <a href="{{ route('admin.users.product.create', $user->umkmProfile->id) }}" 
-                                   data-tooltip="+ Tambah Produk" 
-                                   title="+ Tambah Produk untuk Toko Ini"
-                                   class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
-                                </a>
-
                                 <!-- Tombol Edit Detail & Profil UMKM -->
                                 <a href="{{ route('admin.umkm.edit', ['id' => $user->umkmProfile->id, 'redirect_to' => 'users']) }}" 
                                    data-tooltip="Edit Detail & Profil UMKM" 

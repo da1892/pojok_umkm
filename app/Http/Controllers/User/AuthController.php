@@ -3,12 +3,17 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PasswordChangedMail;
+use App\Mail\WelcomeRegistrationMail;
 use Illuminate\Http\Request;
+use Illuminate\Mail\Mailable;
 use Illuminate\Support\Facades\Auth;
 use App\Models\User\User;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\DB;
 use Carbon\Carbon;
@@ -90,6 +95,10 @@ class AuthController extends Controller
      */
     public function register(Request $request)
     {
+        $request->merge([
+            'email' => strtolower(trim((string) $request->email)),
+        ]);
+
         try {
             $request->validate([
                 'name' => ['required', 'string', 'max:255'],
@@ -131,6 +140,8 @@ class AuthController extends Controller
                 'password' => Hash::make($request->password),
                 'role' => 'user',
             ]);
+
+            $this->sendEmailSafely($user, new WelcomeRegistrationMail($user), 'selamat datang pendaftaran akun');
 
             Auth::login($user);
 
@@ -198,7 +209,7 @@ class AuthController extends Controller
         return redirect()->route('password.reset', [
             'token' => $token,
             'email' => $user->email,
-        ])->with('status', "Identitas akun atas nama '{$user->name}' berhasil diverifikasi. Silakan masukkan kata sandi baru Anda di bawah ini.");
+        ])->with('status', $this->verifiedStatusMessage($user));
     }
 
     /**
@@ -230,10 +241,26 @@ class AuthController extends Controller
             ]);
         }
 
+        $user = User::where('email', $email)->first();
+        if (!$user) {
+            return redirect()->route('password.request')->withErrors([
+                'email' => 'Akun pengguna tidak ditemukan dalam sistem.',
+            ]);
+        }
+
         return view('auth.reset-password', [
             'token' => $token,
             'email' => $email,
+            'verifiedStatus' => $this->verifiedStatusMessage($user),
         ]);
+    }
+
+    /**
+     * Menyusun pesan status verifikasi identitas untuk halaman reset kata sandi.
+     */
+    private function verifiedStatusMessage(User $user): string
+    {
+        return "Identitas akun atas nama '{$user->name}' berhasil diverifikasi. Silakan masukkan kata sandi baru Anda di bawah ini.";
     }
 
     /**
@@ -291,6 +318,27 @@ class AuthController extends Controller
         // Hapus token yang sudah digunakan
         DB::table('password_reset_tokens')->where('email', $email)->delete();
 
+        $this->sendEmailSafely(
+            $user,
+            new PasswordChangedMail($user, now(), $request->ip()),
+            'pemberitahuan perubahan kata sandi'
+        );
+
         return redirect()->route('login')->with('success', 'Kata sandi akun Anda berhasil diperbarui! Silakan masuk dengan kata sandi baru.');
+    }
+
+    /**
+     * Mengirim email transaksional tanpa menggagalkan alur autentikasi jika SMTP bermasalah.
+     */
+    private function sendEmailSafely(User $user, Mailable $mailable, string $context): void
+    {
+        try {
+            Mail::to($user->email)->send($mailable);
+        } catch (\Throwable $e) {
+            Log::warning("Gagal mengirim email {$context}: " . $e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+        }
     }
 }

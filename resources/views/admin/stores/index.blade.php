@@ -77,7 +77,10 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($umkms as $umkm)
-                <tr class="umkm-row hover:bg-slate-50/80 transition-colors group">
+                @php
+                    $rowBgClass = $loop->even ? 'bg-slate-100' : 'bg-white';
+                @endphp
+                <tr class="umkm-row {{ $rowBgClass }} hover:bg-slate-200/45 transition-colors group">
                     <td class="px-3.5 py-3 sm:px-4 sm:py-3.5 font-bold text-[#800000] text-sm sm:text-base">
                         <a href="{{ route('admin.umkm.show', $umkm->id) }}" class="hover:underline line-clamp-2 block" title="{{ $umkm->business_name }}">
                             {{ $umkm->business_name }}
@@ -135,7 +138,7 @@
                             @endif
                         @endif
                     </td>
-                    <td class="px-3 py-3 sm:px-4 sm:py-3.5 text-center whitespace-nowrap sticky right-0 bg-white group-hover:bg-slate-50/95 transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                    <td class="px-3 py-3 sm:px-4 sm:py-3.5 text-center whitespace-nowrap sticky right-0 {{ $rowBgClass }} transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                         <div class="flex items-center justify-center gap-1.5">
                             <!-- Tambah Produk untuk UMKM Ini -->
                             <a href="{{ route('admin.products.create', ['umkm_id' => $umkm->id]) }}" 

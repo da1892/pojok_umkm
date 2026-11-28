@@ -17,6 +17,7 @@ class CacheService
             Cache::forget('admin_dashboard_stats');
             Cache::forget('admin_dashboard_counts');
             Cache::forget('admin_sidebar_badges');
+            Cache::forget('admin_header_notifications');
             Cache::forget('admin_products_districts');
             Cache::forget('admin_products_categories');
         } catch (\Throwable $e) {

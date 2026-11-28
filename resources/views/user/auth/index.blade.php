@@ -1,8 +1,9 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
+<html lang="id" translate="no">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="google" content="notranslate">
     <title>Autentikasi - Pojok UMKM Wonogiri</title>
     
     <!-- Memuat berkas CSS Tailwind dan Javascript dasar melalui Vite -->
@@ -540,7 +541,7 @@
                 </p>
             </div>
 
-            @if ($errors->has('email') && session('form') === 'forgot')
+            @if ($errors->has('email') && (session('form') === 'forgot' || old('form_type') === 'forgot'))
                 <div class="mb-4 p-3 rounded-xl bg-red-50 text-red-600 border border-red-100 text-xs leading-relaxed">
                     {{ $errors->first('email') }}
                 </div>

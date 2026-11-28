@@ -66,6 +66,68 @@
                     $pendingUmkmCount = $badgeCounts['pending_umkm'];
                     $pendingProductsCount = $badgeCounts['pending_products'];
                     $pendingVerificationsCount = $pendingUmkmCount + $pendingProductsCount;
+                    $totalNotifCount = $unansweredConsultationsCount + $pendingVerificationsCount;
+
+                    $headerNotifications = \Illuminate\Support\Facades\Cache::remember('admin_header_notifications', 300, function() {
+                        $pendingUmkmsList = \App\Models\User\UmkmProfile::where('status', 'pending')
+                            ->latest()
+                            ->take(4)
+                            ->get(['id', 'business_name', 'owner_name', 'district', 'created_at']);
+
+                        $pendingProductsList = \App\Models\User\Product::with('umkmProfile:id,business_name')
+                            ->where('status', 'pending')
+                            ->latest()
+                            ->take(4)
+                            ->get(['id', 'umkm_profile_id', 'name', 'category', 'created_at']);
+
+                        $unansweredConsultsList = \App\Models\Consultation::where('status', 'menunggu')
+                            ->latest('updated_at')
+                            ->take(4)
+                            ->get(['id', 'ticket_id', 'name', 'subject', 'updated_at', 'created_at']);
+
+                        $items = collect();
+
+                        foreach ($pendingUmkmsList as $u) {
+                            $items->push([
+                                'type' => 'umkm',
+                                'badge' => 'UMKM Baru',
+                                'title' => $u->business_name,
+                                'subtitle' => ($u->owner_name ?? '-') . ($u->district ? ' • Kec. ' . $u->district : ''),
+                                'action_hint' => 'Perlu verifikasi profil usaha',
+                                'time' => $u->created_at ? $u->created_at->diffForHumans() : '-',
+                                'sort_ts' => $u->created_at ? $u->created_at->timestamp : 0,
+                                'url' => route('admin.verifications'),
+                            ]);
+                        }
+
+                        foreach ($pendingProductsList as $p) {
+                            $items->push([
+                                'type' => 'product',
+                                'badge' => 'Produk Baru',
+                                'title' => $p->name,
+                                'subtitle' => ($p->umkmProfile->business_name ?? 'UMKM') . ($p->category ? ' • ' . $p->category : ''),
+                                'action_hint' => 'Perlu kurasi katalog produk',
+                                'time' => $p->created_at ? $p->created_at->diffForHumans() : '-',
+                                'sort_ts' => $p->created_at ? $p->created_at->timestamp : 0,
+                                'url' => route('admin.verifications'),
+                            ]);
+                        }
+
+                        foreach ($unansweredConsultsList as $c) {
+                            $items->push([
+                                'type' => 'consultation',
+                                'badge' => 'Konsultasi',
+                                'title' => $c->subject ?: 'Konsultasi #' . ($c->ticket_id ?? $c->id),
+                                'subtitle' => 'Dari: ' . ($c->name ?? 'Pelaku UMKM'),
+                                'action_hint' => 'Menunggu balasan Admin',
+                                'time' => $c->updated_at ? $c->updated_at->diffForHumans() : '-',
+                                'sort_ts' => $c->updated_at ? $c->updated_at->timestamp : 0,
+                                'url' => route('admin.consultations'),
+                            ]);
+                        }
+
+                        return $items->sortByDesc('sort_ts')->take(6)->values()->all();
+                    });
                 @endphp
                 <a href="{{ route('dashboard') }}" class="flex items-center justify-between px-3 py-2.5 rounded-lg {{ request()->routeIs('dashboard') ? 'bg-[#600000] text-white font-medium border border-white/10' : 'text-white/70 hover:bg-white/5 hover:text-white' }} text-sm transition-colors group">
                     <div class="flex items-center gap-3">
@@ -191,9 +253,13 @@
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                         Lihat Situs Publik
                     </a>
-                    <button class="relative p-2 text-slate-400 hover:text-[#800000] hover:bg-red-50 rounded-xl transition-all">
+                    <button type="button" id="adminNotifBtn" onclick="toggleAdminNotifPopup(event)" class="relative p-2 text-slate-500 hover:text-[#800000] hover:bg-red-50 rounded-xl transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-[#800000]/20" aria-expanded="false" aria-controls="adminNotifPopup" title="{{ $totalNotifCount > 0 ? $totalNotifCount . ' pemberitahuan memerlukan tindakan' : 'Pusat Notifikasi (Semua terkendali)' }}">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
-                        <span class="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full ring-2 ring-white"></span>
+                        @if($totalNotifCount > 0)
+                            <span class="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 flex items-center justify-center bg-red-600 text-white text-[10px] font-black rounded-full ring-2 ring-white shadow-xs">
+                                {{ $totalNotifCount > 99 ? '99+' : $totalNotifCount }}
+                            </span>
+                        @endif
                     </button>
                     <div class="h-6 w-px bg-slate-200"></div>
                     <div class="flex items-center gap-2.5 pl-1">
@@ -219,6 +285,85 @@
                 </div>
             </div>
         </main>
+    </div>
+
+    <!-- Notification Backdrop & Pop-up -->
+    <div id="adminNotifBackdrop" onclick="closeAdminNotifPopup()" class="hidden fixed inset-0 z-[65] bg-slate-900/20 backdrop-blur-[1px] transition-opacity duration-200 opacity-0"></div>
+    <div id="adminNotifPopup" role="dialog" aria-modal="false" aria-labelledby="notifPopupTitle" class="hidden fixed top-[70px] right-3 left-3 sm:left-auto sm:right-6 lg:right-8 sm:w-[410px] z-[70] bg-white rounded-2xl shadow-2xl border border-slate-200/90 overflow-hidden flex-col max-h-[calc(100vh-88px)] transition-all duration-200 origin-top-right scale-95 opacity-0">
+        <!-- Pop-up Header -->
+        <div class="bg-gradient-to-r from-[#800000] to-[#991b1b] text-white px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <div class="w-8 h-8 rounded-xl bg-white/15 border border-white/20 flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4 text-yellow-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"></path></svg>
+                </div>
+                <h3 id="notifPopupTitle" class="text-sm font-bold leading-tight truncate">Notifikasi</h3>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                @if($totalNotifCount > 0)
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-amber-400 text-slate-900 shadow-xs">
+                        {{ $totalNotifCount }} Baru
+                    </span>
+                @else
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-400/20 text-emerald-100 border border-emerald-300/30">
+                        Kosong
+                    </span>
+                @endif
+                <button type="button" onclick="closeAdminNotifPopup()" class="p-1 text-white/75 hover:text-white hover:bg-white/15 rounded-lg transition-colors cursor-pointer" title="Tutup">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+                </button>
+            </div>
+        </div>
+
+        <!-- Pop-up Scrollable Content -->
+        <div class="overflow-y-auto flex-1">
+            @if(!empty($headerNotifications))
+                <div class="p-4 space-y-2">
+                    <span class="text-[11px] font-extrabold uppercase tracking-wider text-slate-400 block mb-1">
+                        Pemberitahuan Terbaru
+                    </span>
+                    @foreach($headerNotifications as $notif)
+                        @php
+                            $notifStyles = match($notif['type']) {
+                                'umkm' => ['bg' => 'bg-amber-50 text-amber-700', 'pill' => 'bg-amber-100 text-amber-800'],
+                                'product' => ['bg' => 'bg-blue-50 text-blue-700', 'pill' => 'bg-blue-100 text-blue-800'],
+                                default => ['bg' => 'bg-red-50 text-[#800000]', 'pill' => 'bg-red-100 text-[#800000]'],
+                            };
+                        @endphp
+                        <a href="{{ $notif['url'] }}" class="flex items-start gap-3 p-2.5 rounded-xl hover:bg-slate-50 border border-transparent hover:border-slate-200/80 transition-all group">
+                            <div class="w-8 h-8 rounded-lg {{ $notifStyles['bg'] }} flex items-center justify-center shrink-0 mt-0.5">
+                                @if($notif['type'] === 'umkm')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                                @elseif($notif['type'] === 'product')
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                                @else
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                @endif
+                            </div>
+                            <div class="flex-1 min-w-0">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="px-1.5 py-0.5 rounded text-[10px] font-bold {{ $notifStyles['pill'] }}">{{ $notif['badge'] }}</span>
+                                    <span class="text-[10px] text-slate-400 shrink-0">{{ $notif['time'] }}</span>
+                                </div>
+                                <p class="text-xs font-bold text-slate-800 group-hover:text-[#800000] truncate mt-1">{{ $notif['title'] }}</p>
+                                <p class="text-[11px] text-slate-500 truncate">{{ $notif['subtitle'] }}</p>
+                                <p class="text-[10px] font-semibold text-amber-600 mt-0.5">&bull; {{ $notif['action_hint'] }}</p>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+            @else
+                <!-- Empty State: Tidak Ada Pemberitahuan -->
+                <div class="p-8 text-center">
+                    <div class="w-12 h-12 mx-auto mb-3 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-600 flex items-center justify-center shadow-xs">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    </div>
+                    <h4 class="text-sm font-bold text-slate-800">Tidak Ada Pemberitahuan</h4>
+                    <p class="text-xs text-slate-500 mt-1 leading-relaxed max-w-xs mx-auto">
+                        Semua pendaftaran UMKM, pengajuan produk, dan konsultasi telah ditangani.
+                    </p>
+                </div>
+            @endif
+        </div>
     </div>
     
     <style>
@@ -325,6 +470,59 @@
         }
     </style>
     <script>
+        function openAdminNotifPopup() {
+            const popup = document.getElementById('adminNotifPopup');
+            const backdrop = document.getElementById('adminNotifBackdrop');
+            const btn = document.getElementById('adminNotifBtn');
+            if (!popup || !backdrop) return;
+
+            backdrop.classList.remove('hidden');
+            popup.classList.remove('hidden');
+            popup.classList.add('flex');
+            if (btn) btn.setAttribute('aria-expanded', 'true');
+
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                popup.classList.remove('scale-95', 'opacity-0');
+                popup.classList.add('scale-100', 'opacity-100');
+            });
+        }
+
+        function closeAdminNotifPopup() {
+            const popup = document.getElementById('adminNotifPopup');
+            const backdrop = document.getElementById('adminNotifBackdrop');
+            const btn = document.getElementById('adminNotifBtn');
+            if (!popup || !backdrop || popup.classList.contains('hidden')) return;
+
+            backdrop.classList.add('opacity-0');
+            popup.classList.remove('scale-100', 'opacity-100');
+            popup.classList.add('scale-95', 'opacity-0');
+            if (btn) btn.setAttribute('aria-expanded', 'false');
+
+            setTimeout(() => {
+                popup.classList.add('hidden');
+                popup.classList.remove('flex');
+                backdrop.classList.add('hidden');
+            }, 180);
+        }
+
+        function toggleAdminNotifPopup(event) {
+            if (event) event.stopPropagation();
+            const popup = document.getElementById('adminNotifPopup');
+            if (!popup) return;
+            if (popup.classList.contains('hidden')) {
+                openAdminNotifPopup();
+            } else {
+                closeAdminNotifPopup();
+            }
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeAdminNotifPopup();
+            }
+        });
+
         function toggleDesktopSidebar() {
             const isCollapsed = document.body.classList.toggle('sidebar-collapsed');
             localStorage.setItem('admin_sidebar_collapsed', isCollapsed ? 'true' : 'false');

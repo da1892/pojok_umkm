@@ -135,7 +135,7 @@
                 <input type="checkbox" name="is_featured" id="is_featured" value="1" {{ old('is_featured') ? 'checked' : '' }} class="w-4 h-4 text-[#800000] border-slate-300 rounded focus:ring-red-500 mt-0.5 cursor-pointer">
                 <label for="is_featured" class="text-xs text-amber-950 font-bold cursor-pointer">
                     Jadikan Produk Unggulan (Tampil di Halaman Beranda Publik)
-                    <p class="text-[11px] font-normal text-amber-800 mt-0.5">Setiap UMKM maksimal dapat memiliki 2 produk unggulan di sistem.</p>
+                    <p class="text-[11px] font-normal text-amber-800 mt-0.5">Produk ini akan ditampilkan pada carousel/section Produk Unggulan di Beranda Publik dan peta wilayah.</p>
                 </label>
             </div>
 

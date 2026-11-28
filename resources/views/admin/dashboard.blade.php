@@ -9,16 +9,23 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Total UMKM Terdaftar</p>
-                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ $totalUmkm }}</h3>
+                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ number_format($totalUmkm, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-2.5 bg-red-50 text-[#800000] rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z"></path></svg>
                 </div>
             </div>
-            <p class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                +{{ $newUmkmThisWeek ?? 0 }} UMKM baru minggu ini
-            </p>
+            @if(($newUmkmThisWeek ?? 0) > 0)
+                <p class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    +{{ $newUmkmThisWeek }} UMKM baru minggu ini
+                </p>
+            @else
+                <p class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+                    {{ number_format($totalVerifiedUmkm ?? $totalUmkm, 0, ',', '.') }} UMKM terverifikasi aktif
+                </p>
+            @endif
         </div>
 
         <!-- Card 2 -->
@@ -26,16 +33,23 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Produk Terpublikasi</p>
-                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ $totalProducts }}</h3>
+                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ number_format($totalProducts, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-2.5 bg-red-50 text-[#800000] rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
                 </div>
             </div>
-            <p class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
-                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
-                +{{ $newProductsThisWeek ?? 0 }} produk baru terkurasi
-            </p>
+            @if(($newProductsThisWeek ?? 0) > 0)
+                <p class="text-xs font-semibold text-emerald-600 flex items-center gap-1">
+                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                    +{{ $newProductsThisWeek }} produk baru terkurasi
+                </p>
+            @else
+                <p class="text-xs font-medium text-slate-500 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-slate-400"></span>
+                    Katalog produk aktif terkurasi
+                </p>
+            @endif
         </div>
 
         <!-- Card 3 -->
@@ -43,15 +57,23 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Konsultasi Baru</p>
-                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ $newConsultations ?? 0 }}</h3>
+                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ number_format($newConsultations ?? 0, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-2.5 bg-red-50 text-[#800000] rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
                 </div>
             </div>
-            <p class="text-xs font-semibold {{ ($newConsultations ?? 0) > 0 ? 'text-amber-500' : 'text-slate-400' }}">
-                {{ ($newConsultations ?? 0) > 0 ? 'Perlu penanganan segera' : 'Semua sudah ditangani' }}
-            </p>
+            @if(($newConsultations ?? 0) > 0)
+                <p class="text-xs font-semibold text-amber-500 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                    Perlu penanganan segera
+                </p>
+            @else
+                <p class="text-xs font-medium text-emerald-600 flex items-center gap-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"></path></svg>
+                    Semua konsultasi telah ditangani
+                </p>
+            @endif
         </div>
 
         <!-- Card 4 -->
@@ -59,13 +81,21 @@
             <div class="flex justify-between items-start mb-4">
                 <div>
                     <p class="text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Konsultasi Selesai</p>
-                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ $completedConsultations ?? 0 }}</h3>
+                    <h3 class="text-3xl font-bold text-slate-800 tracking-tight">{{ number_format($completedConsultations ?? 0, 0, ',', '.') }}</h3>
                 </div>
                 <div class="p-2.5 bg-red-50 text-[#800000] rounded-xl">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
                 </div>
             </div>
-            <p class="text-xs font-semibold text-emerald-600">Tingkat penyelesaian {{ $completionRate ?? 100 }}%</p>
+            @if(($totalAllConsultations ?? 0) > 0)
+                <p class="text-xs font-semibold text-emerald-600">
+                    Tingkat penyelesaian {{ $completionRate ?? 0 }}% ({{ $completedConsultations ?? 0 }}/{{ $totalAllConsultations ?? 0 }} konsultasi)
+                </p>
+            @else
+                <p class="text-xs font-medium text-slate-500">
+                    Belum ada konsultasi masuk
+                </p>
+            @endif
         </div>
     </div>
 
@@ -73,7 +103,10 @@
     <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
         <!-- Bar Chart -->
         <div class="bg-white rounded-xl p-6 lg:p-7 border border-slate-200/60 shadow-sm lg:col-span-2">
-            <h3 class="text-[15px] font-bold text-slate-800 mb-6">Konsultasi Masuk per Bulan</h3>
+            <div class="mb-6">
+                <h3 class="text-[15px] font-bold text-slate-800">Konsultasi Masuk per Bulan</h3>
+                <p class="text-xs text-slate-400 mt-0.5">Tahun {{ date('Y') }} &bull; Total {{ array_sum($monthlyConsultationsData ?? []) }} konsultasi masuk</p>
+            </div>
             <div class="w-full h-[250px] relative">
                 <canvas id="barChart"></canvas>
             </div>
@@ -98,14 +131,23 @@
                 <div class="flex items-center gap-2 mb-1">
                     <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-red-50 text-[#800000] border border-red-100">
                         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                        Live Traffic Analytics
+                        Live Traffic
                     </span>
-                    <span class="text-xs text-slate-400 font-medium">14 Hari Terakhir</span>
+                    <span id="visitorPeriodBadge" class="text-xs text-slate-400 font-medium">14 Hari Terakhir</span>
                 </div>
                 <h3 class="text-lg lg:text-xl font-black text-slate-800 tracking-tight">Statistik & Analitik Pengunjung Website</h3>
-                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pemantauan trafik kunjungan publik, tren harian, jenis perangkat, dan halaman paling populer.</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-0.5">Pemantauan lalu lintas kunjungan publik serta distribusi jenis perangkat pengakses portal resmi Pojok UMKM.</p>
             </div>
-            <div class="shrink-0">
+            <div class="flex items-center gap-2.5 flex-wrap shrink-0">
+                <div class="flex items-center gap-1.5">
+                    <label for="visitorPeriodSelect" class="sr-only">Rentang Waktu Grafik</label>
+                    <select id="visitorPeriodSelect" autocomplete="off" onchange="switchVisitorChartPeriod(this.value)"
+                            style="font-size: 0.75rem !important; padding: 0.45rem 2rem 0.45rem 0.75rem !important; border-width: 1px !important;"
+                            class="bg-slate-50 hover:bg-white border-slate-200 text-slate-700 font-bold rounded-xl shadow-2xs cursor-pointer focus:border-[#800000]">
+                        <option value="14_days" selected>14 Hari Terakhir</option>
+                        <option value="1_month">1 Bulan Terakhir</option>
+                    </select>
+                </div>
                 <a href="{{ route('admin.visitors') }}" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs font-bold bg-[#800000] hover:bg-[#600000] text-white shadow-xs transition-all">
                     <span>Lihat Laporan Lengkap</span>
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
@@ -130,7 +172,7 @@
                 </div>
             </div>
             <div class="p-4 rounded-xl bg-slate-50 border border-slate-100 flex flex-col justify-between">
-                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Pengunjung Unik Total</span>
+                <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Total Pengunjung</span>
                 <div class="mt-2">
                     <div class="text-2xl font-black text-slate-800">{{ number_format($visitorSummary['total_visitors'] ?? 0, 0, ',', '.') }}</div>
                     <span class="text-[11px] text-purple-600 font-semibold">Sesi unik seluruh waktu</span>
@@ -150,7 +192,7 @@
             <!-- Line Chart: Tren Kunjungan Harian (2 Col) -->
             <div class="lg:col-span-2 p-5 rounded-xl border border-slate-100 bg-white shadow-2xs">
                 <div class="flex items-center justify-between mb-4">
-                    <h4 class="text-sm font-bold text-slate-800">Tren Kunjungan 14 Hari Terakhir</h4>
+                    <h4 id="visitorChartTitle" class="text-sm font-bold text-slate-800">Tren Kunjungan 14 Hari Terakhir</h4>
                     <div class="flex items-center gap-3 text-xs">
                         <span class="flex items-center gap-1.5 text-slate-600 font-medium">
                             <span class="w-2.5 h-2.5 rounded-full bg-[#800000]"></span> Tayangan
@@ -165,69 +207,38 @@
                 </div>
             </div>
 
-            <!-- Donut Chart: Perangkat & Top Pages (1 Col) -->
+            <!-- Donut Chart: Perangkat (1 Col) -->
             <div class="p-5 rounded-xl border border-slate-100 bg-white shadow-2xs flex flex-col justify-between">
                 <div>
                     <h4 class="text-sm font-bold text-slate-800 mb-3">Distribusi Perangkat</h4>
-                    <div class="w-full h-[140px] relative flex justify-center items-center">
+                    <div class="w-full h-[165px] relative flex justify-center items-center">
                         <canvas id="dashDeviceChart"></canvas>
                     </div>
-                    <div class="mt-3 space-y-1.5 text-xs">
-                        @foreach($visitorDeviceStats as $d)
-                            @php
-                                $dPct = ($visitorSummary['total_views'] ?? 0) > 0 ? round(($d->count / $visitorSummary['total_views']) * 100) : 0;
-                            @endphp
-                            <div class="flex items-center justify-between text-slate-600">
-                                <span class="font-medium">{{ $d->device }}</span>
-                                <span class="font-bold text-slate-800">{{ number_format($d->count, 0, ',', '.') }} ({{ $dPct }}%)</span>
-                            </div>
-                        @endforeach
-                    </div>
                 </div>
-
-                <div class="pt-3 mt-3 border-t border-slate-100">
-                    <h5 class="text-xs font-bold text-slate-800 mb-2">Halaman Terpopuler</h5>
-                    <div class="space-y-1.5 text-xs">
-                        @foreach($visitorTopPages->take(3) as $tp)
-                            <div class="flex items-center justify-between">
-                                <span class="truncate max-w-[150px] text-slate-600 font-medium">{{ $tp->page_name }}</span>
-                                <span class="font-bold text-[#800000]">{{ number_format($tp->count, 0, ',', '.') }}</span>
-                            </div>
-                        @endforeach
-                    </div>
-                </div>
-            </div>
-        </div>
-
-        <!-- Recent Visits Strip -->
-        <div class="pt-3 border-t border-slate-100">
-            <div class="flex items-center justify-between mb-2.5">
-                <span class="text-xs font-bold text-slate-700">Aktivitas Kunjungan Real-Time Terbaru</span>
-                <a href="{{ route('admin.visitors') }}" class="text-[11px] font-bold text-[#800000] hover:underline">Semua Log &rarr;</a>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
-                @foreach($recentVisitors->take(4) as $rv)
-                    <div class="p-2.5 rounded-lg bg-slate-50 text-xs border border-slate-100 flex items-center justify-between">
-                        <div class="truncate pr-2">
-                            <span class="font-bold text-slate-800 block truncate">{{ $rv->page_name }}</span>
-                            <span class="text-[10px] text-slate-400 block">{{ $rv->browser }} &bull; {{ $rv->platform }}</span>
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5 text-xs">
+                    @forelse($visitorDeviceStats as $d)
+                        @php
+                            $dPct = ($visitorSummary['total_views'] ?? 0) > 0 ? round(($d->count / $visitorSummary['total_views']) * 100) : 0;
+                        @endphp
+                        <div class="flex items-center justify-between text-slate-600">
+                            <span class="font-medium">{{ $d->device }}</span>
+                            <span class="font-bold text-slate-800">{{ number_format($d->count, 0, ',', '.') }} ({{ $dPct }}%)</span>
                         </div>
-                        <span class="text-[10px] font-bold px-2 py-0.5 rounded-md bg-white border border-slate-200 text-slate-600 shrink-0">
-                            {{ $rv->visited_at ? $rv->visited_at->diffForHumans() : '-' }}
-                        </span>
-                    </div>
-                @endforeach
+                    @empty
+                        <p class="text-slate-400 text-center">Belum ada data perangkat.</p>
+                    @endforelse
+                </div>
             </div>
         </div>
     </div>
 
     @php
-        $catLabels = isset($categoryStats) ? $categoryStats->pluck('category')->toArray() : ['Mamin', 'Kriya', 'Batik'];
-        $catCounts = isset($categoryStats) ? $categoryStats->pluck('count')->map(fn($v) => (int)$v)->toArray() : [55, 25, 20];
-        if (empty($catLabels)) {
-            $catLabels = ['Mamin', 'Kriya', 'Batik'];
-            $catCounts = [55, 25, 20];
-        }
+        $catLabels = isset($categoryStats) && $categoryStats->isNotEmpty()
+            ? $categoryStats->pluck('category')->toArray()
+            : [];
+        $catCounts = isset($categoryStats) && $categoryStats->isNotEmpty()
+            ? $categoryStats->pluck('count')->map(fn($v) => (int)$v)->toArray()
+            : [];
 
         $allKecamatanList = !empty($wilayahWonogiri) ? array_keys($wilayahWonogiri) : [
             'Baturetno', 'Batuwarno', 'Bulukerto', 'Eromoko', 'Girimarto', 'Giritontro', 'Giriwoyo',
@@ -495,13 +506,13 @@
             <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-4 mt-4 border-t border-slate-100">
                 <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-100">
                     <span id="statCategoryTopLabel" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Kategori Terbanyak</span>
-                    <span id="statCategoryTopValue" class="text-xs font-bold text-slate-800 block mt-0.5 truncate">Makanan & Minuman</span>
-                    <span id="statCategoryTopDesc" class="text-[10px] text-[#800000] font-semibold">8 Produk</span>
+                    <span id="statCategoryTopValue" class="text-xs font-bold text-slate-800 block mt-0.5 truncate">{{ $categoryStats->first()->category ?? '-' }}</span>
+                    <span id="statCategoryTopDesc" class="text-[10px] text-[#800000] font-semibold">{{ $categoryStats->first()->count ?? 0 }} Produk</span>
                 </div>
                 <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-100">
                     <span id="statCategoryActiveLabel" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Kategori Aktif</span>
-                    <span id="statCategoryActiveValue" class="text-xs font-bold text-slate-800 block mt-0.5">5 dari 5 Kategori</span>
-                    <span id="statCategoryActiveDesc" class="text-[10px] text-emerald-600 font-semibold">Memiliki produk aktif</span>
+                    <span id="statCategoryActiveValue" class="text-xs font-bold text-slate-800 block mt-0.5">{{ $categoryStats->count() }} dari {{ count($allCategoriesList ?? []) }} Kategori</span>
+                    <span id="statCategoryActiveDesc" class="text-[10px] text-emerald-600 font-semibold">{{ $categoryStats->count() > 0 ? 'Memiliki produk aktif' : 'Belum ada produk' }}</span>
                 </div>
                 <div class="p-3 rounded-lg bg-slate-50/70 border border-slate-100">
                     <span id="statProductTotalLabel" class="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">Total Produk</span>
@@ -542,7 +553,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($pendingUmkms as $umkm)
-                        <tr class="hover:bg-slate-50/50 transition-colors">
+                        <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors">
                             <td class="px-5 py-3.5 font-bold text-[#800000]">
                                 {{ $umkm->business_name }}
                                 <div class="text-[11px] font-normal text-slate-500">
@@ -606,7 +617,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($pendingProducts as $product)
-                        <tr class="hover:bg-slate-50/50 transition-colors group">
+                        <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors group">
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
                                     <div class="w-8 h-8 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0">
@@ -734,15 +745,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">NIB</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->nib ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->nib ?? '')) ?: '-' }}</span>
                     </div>
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">PIRT</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->pirt ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->pirt ?? '')) ?: '-' }}</span>
                     </div>
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">Sertifikasi Halal</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->halal_cert ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->halal_cert ?? '')) ?: '-' }}</span>
                     </div>
                 </div>
             </div>
@@ -912,14 +923,22 @@
                         padding: 12,
                         cornerRadius: 8,
                         titleFont: { size: 13, weight: 'bold' },
-                        bodyFont: { size: 13 }
+                        bodyFont: { size: 13 },
+                        callbacks: {
+                            label: function(context) {
+                                return ` ${context.dataset.label}: ${context.raw} Konsultasi`;
+                            }
+                        }
                     }
                 },
                 scales: {
                     y: {
                         beginAtZero: true,
+                        ticks: {
+                            precision: 0,
+                            stepSize: 1
+                        },
                         grid: { borderDash: [4, 4], color: '#f1f5f9', drawBorder: false },
-                        ticks: { display: false }
                     },
                     x: {
                         grid: { display: false, drawBorder: false },
@@ -931,19 +950,20 @@
 
         // Donut Chart
         const donutCtx = document.getElementById('donutChart').getContext('2d');
-        const catLabels = {!! json_encode($catLabels) !!};
-        const catCounts = {!! json_encode($catCounts) !!};
+        const catLabels = {!! json_encode($catLabels ?? []) !!};
+        const catCounts = {!! json_encode($catCounts ?? []) !!};
         const catPalette = ['#800000', '#D97706', '#2563EB', '#059669', '#7C3AED', '#DB2777', '#0891B2'];
+        const hasProductCategories = catLabels.length > 0 && catCounts.some(c => c > 0);
 
         new Chart(donutCtx, {
             type: 'doughnut',
             data: {
-                labels: catLabels,
+                labels: hasProductCategories ? catLabels : ['Belum Ada Produk'],
                 datasets: [{
-                    data: catCounts,
-                    backgroundColor: catPalette.slice(0, catLabels.length),
+                    data: hasProductCategories ? catCounts : [1],
+                    backgroundColor: hasProductCategories ? catPalette.slice(0, catLabels.length) : ['#e2e8f0'],
                     borderWidth: 0,
-                    hoverOffset: 6
+                    hoverOffset: hasProductCategories ? 6 : 0
                 }]
             },
             options: {
@@ -960,6 +980,7 @@
                         }
                     },
                     tooltip: {
+                        enabled: hasProductCategories,
                         backgroundColor: '#1e293b',
                         padding: 12,
                         cornerRadius: 8,
@@ -978,16 +999,34 @@
         // ==========================================
         // Grafik Statistik Pengunjung Website
         // ==========================================
+        const visitorDatasets = {
+            '14_days': {
+                labelText: '14 Hari Terakhir',
+                titleText: 'Tren Kunjungan 14 Hari Terakhir',
+                labels: {!! json_encode($visitorDailyChart['labels'] ?? []) !!},
+                views: {!! json_encode($visitorDailyChart['views'] ?? []) !!},
+                visitors: {!! json_encode($visitorDailyChart['visitors'] ?? []) !!}
+            },
+            '1_month': {
+                labelText: '1 Bulan Terakhir',
+                titleText: 'Tren Kunjungan 1 Bulan Terakhir',
+                labels: {!! json_encode(($visitorMonthlyChart ?? $visitorDailyChart)['labels'] ?? []) !!},
+                views: {!! json_encode(($visitorMonthlyChart ?? $visitorDailyChart)['views'] ?? []) !!},
+                visitors: {!! json_encode(($visitorMonthlyChart ?? $visitorDailyChart)['visitors'] ?? []) !!}
+            }
+        };
+
+        let dashVisitorChartInstance = null;
         const dashVisitorCanvas = document.getElementById('dashVisitorChart');
         if (dashVisitorCanvas) {
-            new Chart(dashVisitorCanvas.getContext('2d'), {
+            dashVisitorChartInstance = new Chart(dashVisitorCanvas.getContext('2d'), {
                 type: 'line',
                 data: {
-                    labels: {!! json_encode($visitorDailyChart['labels'] ?? []) !!},
+                    labels: visitorDatasets['14_days'].labels,
                     datasets: [
                         {
                             label: 'Tayangan (Pageviews)',
-                            data: {!! json_encode($visitorDailyChart['views'] ?? []) !!},
+                            data: visitorDatasets['14_days'].views,
                             borderColor: '#800000',
                             backgroundColor: 'rgba(128, 0, 0, 0.08)',
                             borderWidth: 2.5,
@@ -998,7 +1037,7 @@
                         },
                         {
                             label: 'Pengunjung Unik',
-                            data: {!! json_encode($visitorDailyChart['visitors'] ?? []) !!},
+                            data: visitorDatasets['14_days'].visitors,
                             borderColor: '#f59e0b',
                             backgroundColor: 'rgba(245, 158, 11, 0.08)',
                             borderWidth: 2,
@@ -1030,7 +1069,7 @@
                     scales: {
                         x: {
                             grid: { display: false },
-                            ticks: { font: { size: 10 }, color: '#64748b' }
+                            ticks: { font: { size: 10 }, color: '#64748b', maxRotation: 0, autoSkip: true }
                         },
                         y: {
                             beginAtZero: true,
@@ -1042,15 +1081,46 @@
             });
         }
 
+        window.switchVisitorChartPeriod = function(periodKey) {
+            const cfg = visitorDatasets[periodKey] || visitorDatasets['14_days'];
+            const badgeEl = document.getElementById('visitorPeriodBadge');
+            const titleEl = document.getElementById('visitorChartTitle');
+            const selectEl = document.getElementById('visitorPeriodSelect');
+
+            if (badgeEl) badgeEl.textContent = cfg.labelText;
+            if (titleEl) titleEl.textContent = cfg.titleText;
+            if (selectEl && selectEl.value !== periodKey) selectEl.value = periodKey;
+
+            if (dashVisitorChartInstance) {
+                dashVisitorChartInstance.data.labels = cfg.labels;
+                dashVisitorChartInstance.data.datasets[0].data = cfg.views;
+                dashVisitorChartInstance.data.datasets[1].data = cfg.visitors;
+                dashVisitorChartInstance.update();
+            }
+        };
+
+        // Pastikan saat kembali dari halaman lain / bfcache browser tetap reset ke default 14 Hari Terakhir
+        const periodSelectInit = document.getElementById('visitorPeriodSelect');
+        if (periodSelectInit) {
+            periodSelectInit.value = '14_days';
+        }
+        window.addEventListener('pageshow', function() {
+            window.switchVisitorChartPeriod('14_days');
+        });
+
         const dashDeviceCanvas = document.getElementById('dashDeviceChart');
         if (dashDeviceCanvas) {
+            const devLabels = {!! json_encode($visitorDeviceStats->pluck('device')->toArray()) !!};
+            const devCounts = {!! json_encode($visitorDeviceStats->pluck('count')->map(fn($v) => (int)$v)->toArray()) !!};
+            const hasDevData = devLabels.length > 0 && devCounts.some(c => c > 0);
+
             new Chart(dashDeviceCanvas.getContext('2d'), {
                 type: 'doughnut',
                 data: {
-                    labels: {!! json_encode($visitorDeviceStats->pluck('device') ?? ['Desktop', 'Mobile']) !!},
+                    labels: hasDevData ? devLabels : ['Belum Ada Kunjungan'],
                     datasets: [{
-                        data: {!! json_encode($visitorDeviceStats->pluck('count') ?? [1, 1]) !!},
-                        backgroundColor: ['#3b82f6', '#800000', '#f59e0b', '#10b981'],
+                        data: hasDevData ? devCounts : [1],
+                        backgroundColor: hasDevData ? ['#3b82f6', '#800000', '#f59e0b', '#10b981'] : ['#e2e8f0'],
                         borderWidth: 2,
                         borderColor: '#ffffff',
                     }]

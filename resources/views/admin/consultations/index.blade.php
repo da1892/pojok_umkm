@@ -22,8 +22,11 @@
             </thead>
             <tbody class="divide-y divide-slate-100">
                 @forelse($consultations as $consultation)
-                <tr class="hover:bg-slate-50/80 transition-colors group">
-                    <td class="px-3.5 py-3 sm:px-4 sm:py-3.5 font-bold text-slate-900">#{{ $consultation->ticket_id ?? $consultation->id }}</td>
+                @php
+                    $rowBgClass = $loop->even ? 'bg-slate-100' : 'bg-white';
+                @endphp
+                <tr id="consultation-row-{{ $consultation->id }}" data-base-bg="{{ $rowBgClass }}" class="{{ $rowBgClass }} hover:bg-slate-200/45 transition-colors group">
+                    <td id="consultation-first-cell-{{ $consultation->id }}" class="px-3.5 py-3 sm:px-4 sm:py-3.5 font-bold text-slate-900">#{{ $consultation->ticket_id ?? $consultation->id }}</td>
                     <td class="px-3.5 py-3 sm:px-4 sm:py-3.5">
                         <div class="font-bold text-slate-900">{{ $consultation->name }}</div>
                         <div class="text-xs text-slate-500">{{ $consultation->email ?? $consultation->phone }}</div>
@@ -77,7 +80,7 @@
                             {{ $statusText }}
                         </span>
                     </td>
-                    <td class="px-3.5 py-3 sm:px-4 sm:py-3.5 text-right whitespace-nowrap sticky right-0 bg-white group-hover:bg-slate-50/95 transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                    <td id="consultation-action-cell-{{ $consultation->id }}" data-base-bg="{{ $rowBgClass }}" class="px-3.5 py-3 sm:px-4 sm:py-3.5 text-right whitespace-nowrap sticky right-0 {{ $rowBgClass }} transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                         <div class="inline-flex items-center justify-end gap-1.5">
                             @if($consultation->status !== 'selesai')
                                 <form id="finish-consultation-row-{{ $consultation->id }}" action="{{ route('admin.consultations.reply', $consultation->id) }}" method="POST" class="inline">
@@ -98,17 +101,17 @@
                                 </span>
                             @endif
 
-                            <button type="button" onclick="document.getElementById('reply-form-{{ $consultation->id }}').classList.toggle('hidden')" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-xs font-semibold hover:bg-slate-200 transition-colors shadow-2xs cursor-pointer">
+                            <button type="button" onclick="toggleConsultationDetail({{ $consultation->id }})" class="inline-flex items-center gap-1 px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 rounded-md text-xs font-semibold hover:bg-slate-200 transition-colors shadow-2xs cursor-pointer">
                                 <span>Detail & Balas</span>
                             </button>
                         </div>
                     </td>
                 </tr>
-                <tr id="reply-form-{{ $consultation->id }}" class="hidden bg-slate-50/70 border-t border-slate-200">
-                    <td colspan="6" class="p-6">
+                <tr id="reply-form-{{ $consultation->id }}" class="hidden bg-rose-100/80 border-t border-rose-200 border-b-2 border-b-rose-300">
+                    <td colspan="6" class="p-6 bg-rose-100/80 border-l-4 border-l-rose-400">
                         <!-- Riwayat Percakapan (Saling Jawab) -->
                         <div class="mb-5 space-y-3">
-                            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-200">
+                            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-rose-200/80">
                                 <div class="flex items-center gap-2">
                                     <svg class="w-4 h-4 text-[#800000]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
                                     <h4 class="font-bold text-slate-800 text-sm">
@@ -175,7 +178,7 @@
                                                 <p class="text-sm text-slate-700 leading-relaxed whitespace-pre-line">{{ $threadMsg->message }}</p>
 
                                                 @if(!empty($threadMsg->attachments_list))
-                                                    <div class="pt-3 mt-3 border-t border-slate-100">
+                                                    <div class="pt-3 mt-3 border-t border-slate-100 wa-gallery-group">
                                                         <p class="text-xs font-semibold text-slate-500 mb-2">Berkas Pendukung ({{ count($threadMsg->attachments_list) }}):</p>
                                                         <div class="flex flex-wrap items-center gap-3">
                                                             @foreach($threadMsg->attachments_list as $adminAttach)
@@ -185,6 +188,8 @@
                                                                     $adminFileExists = is_object($adminAttach) ? $adminAttach->exists : (file_exists(public_path('storage/' . $adminAttach)) || \Illuminate\Support\Facades\Storage::disk('public')->exists((string)$adminAttach));
                                                                     $adminSrc = is_object($adminAttach) ? $adminAttach->view_url : asset('storage/' . $adminAttach);
                                                                     $adminName = is_object($adminAttach) ? $adminAttach->name : basename((string)$adminAttach);
+                                                                    $adminPhotoKey = 'admin-msg-' . ($threadMsg->id ?? $loop->parent->index) . '-att-' . $loop->index;
+                                                                    $adminCaption = 'Foto Lampiran ' . $loop->iteration . ' • ' . ($threadMsg->sender_name ?: $consultation->name);
                                                                 @endphp
                                                                 @if(!$adminFileExists)
                                                                     <div class="inline-flex items-center gap-2.5 px-3 py-2 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 text-xs shadow-2xs">
@@ -196,23 +201,23 @@
                                                                     </div>
                                                                 @elseif($adminIsImg)
                                                                     <div class="inline-flex items-center gap-3 bg-white p-2.5 rounded-xl border border-slate-200 shadow-2xs hover:shadow-sm transition-all">
-                                                                        <a href="{{ $adminSrc }}" target="_blank" class="relative block group overflow-hidden rounded-lg shrink-0">
+                                                                        <button type="button" onclick="openWaImageViewer(this)" data-wa-key="{{ $adminPhotoKey }}" data-wa-src="{{ $adminSrc }}" data-wa-name="{{ $adminName }}" data-wa-caption="{{ $adminCaption }}" class="relative block group overflow-hidden rounded-lg shrink-0 cursor-zoom-in focus:outline-none focus:ring-2 focus:ring-[#800000]/30" title="Klik untuk memperbesar foto">
                                                                             <img src="{{ $adminSrc }}" alt="Lampiran Foto" class="w-16 h-16 object-cover rounded-lg border border-slate-100 group-hover:scale-105 transition-transform duration-200">
-                                                                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                                                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+                                                                            <div class="absolute inset-0 bg-black/25 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                                                                <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
                                                                             </div>
-                                                                        </a>
+                                                                        </button>
                                                                         <div class="flex flex-col pr-2">
                                                                             <span class="text-xs font-bold text-slate-800">Foto Lampiran {{ $loop->iteration }}</span>
                                                                             <span class="text-[10px] text-slate-400 font-mono truncate max-w-[150px]" title="{{ $adminName }}">{{ strtoupper($adminExt) }} &bull; {{ $adminName }}</span>
-                                                                            <a href="{{ $adminSrc }}" target="_blank" class="mt-1 inline-flex items-center gap-1 text-xs text-[#800000] hover:text-red-700 font-semibold">
-                                                                                <span>Buka Foto Penuh</span>
-                                                                                <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                                                                            </a>
+                                                                            <button type="button" onclick="openWaImageViewer(this)" data-wa-key="{{ $adminPhotoKey }}" data-wa-src="{{ $adminSrc }}" data-wa-name="{{ $adminName }}" data-wa-caption="{{ $adminCaption }}" class="mt-1 inline-flex items-center gap-1 text-xs text-[#800000] hover:text-red-700 font-semibold cursor-pointer text-left">
+                                                                                <span>Perbesar Foto</span>
+                                                                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                                                                            </button>
                                                                         </div>
                                                                     </div>
                                                                 @else
-                                                                    <a href="{{ $adminSrc }}" target="_blank" download="{{ $adminName }}" class="inline-flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs text-xs font-medium text-slate-700">
+                                                                    <button type="button" onclick="triggerSafeDownload(this.getAttribute('data-dl-src'), this.getAttribute('data-dl-name'))" data-dl-src="{{ $adminSrc }}" data-dl-name="{{ $adminName }}" class="inline-flex items-center gap-2.5 px-3.5 py-2.5 bg-white border border-slate-200 rounded-xl hover:bg-slate-50 transition-colors shadow-2xs text-xs font-medium text-slate-700 cursor-pointer text-left">
                                                                         <div class="w-8 h-8 rounded-lg bg-red-50 text-[#800000] flex items-center justify-center font-bold text-[10px]">
                                                                             {{ strtoupper($adminExt) }}
                                                                         </div>
@@ -220,7 +225,7 @@
                                                                             <span class="text-slate-800 font-bold truncate max-w-[150px]">{{ $adminName }} ({{ strtoupper($adminExt) }})</span>
                                                                             <span class="text-[11px] text-blue-600 hover:underline">Unduh Berkas &rarr;</span>
                                                                         </div>
-                                                                    </a>
+                                                                    </button>
                                                                 @endif
                                                             @endforeach
                                                         </div>
@@ -230,18 +235,17 @@
                                         @endif
                                     @else
                                         <!-- Balasan dari Admin -->
-                                        <div class="bg-gradient-to-r from-red-50/60 to-rose-50/40 p-4 rounded-xl border border-red-200/80 shadow-2xs">
-                                            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-red-100">
+                                        <div class="bg-emerald-50 p-4 rounded-xl border border-emerald-300 shadow-2xs">
+                                            <div class="flex items-center justify-between gap-2 mb-2 pb-2 border-b border-emerald-200">
                                                 <div class="flex items-center gap-2">
-                                                    <span class="w-6 h-6 rounded-full bg-[#800000] text-white flex items-center justify-center text-xs font-bold">
+                                                    <span class="w-6 h-6 rounded-full bg-emerald-600 text-white flex items-center justify-center text-xs font-bold">
                                                         A
                                                     </span>
-                                                    <span class="text-xs font-bold text-red-950">{{ $threadMsg->sender_name ?: 'Admin Dinas Perdagangan & KUKM' }}</span>
-                                                    <span class="text-[10px] bg-red-100 text-[#800000] font-bold px-1.5 py-0.5 rounded border border-red-200">Respon Resmi</span>
+                                                    <span class="text-xs font-bold text-emerald-950">{{ $threadMsg->sender_name ?: 'Admin Dinas Perdagangan & KUKM' }}</span>
                                                 </div>
-                                                <span class="text-[11px] text-slate-400 font-mono">{{ $threadMsg->created_at ? $threadMsg->created_at->format('d M Y, H:i') : '' }} WIB</span>
+                                                <span class="text-[11px] text-emerald-700 font-mono">{{ $threadMsg->created_at ? $threadMsg->created_at->format('d M Y, H:i') : '' }} WIB</span>
                                             </div>
-                                            <p class="text-sm text-slate-800 leading-relaxed whitespace-pre-line font-medium">{{ $threadMsg->message }}</p>
+                                            <p class="text-sm text-emerald-900 leading-relaxed whitespace-pre-line font-medium">{{ $threadMsg->message }}</p>
                                         </div>
                                     @endif
                                 @empty
@@ -261,7 +265,6 @@
                                     </div>
                                     <div>
                                         <h5 class="text-xs font-bold text-emerald-950">Sesi Konsultasi Ini Telah Ditandai Selesai</h5>
-                                        <p class="text-[11px] text-emerald-800">Tiket berstatus selesai. Pengkonsultasi tidak dapat mengirim pesan balasan lagi dan diarahkan untuk membuat konsultasi baru jika memerlukan bantuan tambahan.</p>
                                     </div>
                                 </div>
                                 <form id="reopen-consultation-{{ $consultation->id }}" action="{{ route('admin.consultations.reply', $consultation->id) }}" method="POST" class="inline">
@@ -270,7 +273,7 @@
                                     <button type="button" 
                                             onclick="confirmReopenConsultation('reopen-consultation-{{ $consultation->id }}', '{{ $consultation->ticket_id ?? $consultation->id }}')" 
                                             class="px-3.5 py-2 bg-white hover:bg-emerald-100 text-emerald-800 border border-emerald-300 rounded-xl text-xs font-bold transition-all shadow-2xs cursor-pointer whitespace-nowrap active:scale-95">
-                                        Buka Kembali Tiket
+                                        Buka Kembali Konsultasi
                                     </button>
                                 </form>
                             </div>
@@ -280,25 +283,25 @@
                                 @csrf
                                 <input type="hidden" name="action" value="balas">
 
-                                <div class="mt-4 pt-4 border-t border-slate-200">
+                                <div class="mt-4 pt-4 border-t border-rose-200/80">
                                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
                                         <label class="block text-xs font-bold text-slate-800">
                                             Tulis Tanggapan / Balasan
                                         </label>
-                                        <span class="text-[11px] text-slate-500">Tanggapan ini akan dikirim ke pengkonsultasi dan sesi diskusi tetap berjalan</span>
+                                        <span class="text-[11px] text-slate-600">Tanggapan ini akan dikirim ke pengkonsultasi dan sesi diskusi tetap berjalan</span>
                                     </div>
 
-                                    <textarea name="response" id="response-text-{{ $consultation->id }}" rows="3" required class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:ring-red-500/15 focus:border-[#800000] outline-none shadow-xs transition-all" placeholder="Tuliskan jawaban, arahan, atau solusi untuk pengkonsultasi di sini..."></textarea>
+                                    <textarea name="response" id="response-text-{{ $consultation->id }}" rows="3" required class="w-full px-4 py-3 bg-white border-2 border-rose-300 rounded-xl text-sm text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:ring-red-500/15 focus:border-[#800000] outline-none shadow-xs transition-all" placeholder="Tuliskan jawaban, arahan, atau solusi untuk pengkonsultasi di sini..."></textarea>
 
                                     <!-- Tombol Aksi Bawah: Tutup & Kirim Tanggapan -->
-                                    <div class="mt-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-slate-200">
-                                        <div class="text-[11.5px] text-slate-500 flex items-center gap-1.5">
+                                    <div class="mt-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-3 border-t border-rose-200/80">
+                                        <div class="text-[11.5px] text-slate-600 flex items-center gap-1.5">
                                             <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
-                                            <span>Notifikasi email balasan otomatis dikirimkan ke <strong class="text-slate-700 font-semibold">{{ $consultation->email ?? 'email pemohon' }}</strong></span>
+                                            <span>Notifikasi email balasan otomatis dikirimkan ke <strong class="text-slate-800 font-semibold">{{ $consultation->email ?? 'email pemohon' }}</strong></span>
                                         </div>
 
                                         <div class="flex items-center gap-2 shrink-0">
-                                            <button type="button" onclick="document.getElementById('reply-form-{{ $consultation->id }}').classList.add('hidden')" class="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
+                                            <button type="button" onclick="toggleConsultationDetail({{ $consultation->id }}, false)" class="px-3.5 py-2 text-xs font-semibold text-slate-600 bg-white border border-slate-200 rounded-xl hover:bg-slate-100 transition-colors cursor-pointer">
                                                 Tutup
                                             </button>
 
@@ -336,6 +339,48 @@
 </div>
 
 <script>
+function toggleConsultationDetail(consultationId, forceState = null) {
+    const detailRow = document.getElementById(`reply-form-${consultationId}`);
+    if (!detailRow) return;
+
+    const shouldOpen = forceState !== null ? forceState : detailRow.classList.contains('hidden');
+
+    if (shouldOpen) {
+        document.querySelectorAll('tr[id^="reply-form-"]:not(.hidden)').forEach((openRow) => {
+            const otherId = openRow.id.replace('reply-form-', '');
+            if (String(otherId) !== String(consultationId)) {
+                toggleConsultationDetail(otherId, false);
+            }
+        });
+    }
+
+    const summaryRow = document.getElementById(`consultation-row-${consultationId}`);
+    const firstCell = document.getElementById(`consultation-first-cell-${consultationId}`);
+    const actionCell = document.getElementById(`consultation-action-cell-${consultationId}`);
+
+    detailRow.classList.toggle('hidden', !shouldOpen);
+
+    if (summaryRow) {
+        const baseBg = summaryRow.dataset.baseBg || 'bg-white';
+        summaryRow.classList.remove('bg-white', 'bg-slate-100', 'bg-rose-100/80', 'hover:bg-slate-200/45');
+        summaryRow.classList.add(shouldOpen ? 'bg-rose-100/80' : baseBg);
+        if (!shouldOpen) {
+            summaryRow.classList.add('hover:bg-slate-200/45');
+        }
+    }
+
+    if (firstCell) {
+        firstCell.classList.toggle('border-l-4', shouldOpen);
+        firstCell.classList.toggle('border-l-rose-400', shouldOpen);
+    }
+
+    if (actionCell) {
+        const baseBg = actionCell.dataset.baseBg || 'bg-white';
+        actionCell.classList.remove('bg-white', 'bg-slate-100', 'bg-rose-100');
+        actionCell.classList.add(shouldOpen ? 'bg-rose-100' : baseBg);
+    }
+}
+
 function confirmFinishConsultation(formId, ticketId, userName, subject = '') {
     if (typeof Swal !== 'undefined') {
         const subjectHtml = subject ? `
@@ -392,8 +437,8 @@ function confirmFinishConsultation(formId, ticketId, userName, subject = '') {
 function confirmReopenConsultation(formId, ticketId) {
     if (typeof Swal !== 'undefined') {
         Swal.fire({
-            title: 'Buka Kembali Tiket?',
-            html: `Apakah Anda yakin ingin membuka kembali tiket konsultasi <strong>#${ticketId}</strong>?<br><span class="text-xs text-slate-500 mt-2 block">Pemohon UMKM akan dapat mengirim pesan balasan lagi pada sesi ini.</span>`,
+            title: 'Buka Kembali Konsultasi?',
+            html: `Apakah Anda yakin ingin membuka kembali sesi konsultasi <strong>#${ticketId}</strong>?<br><span class="text-xs text-slate-500 mt-2 block">Pemohon UMKM akan dapat mengirim pesan balasan lagi pada sesi ini.</span>`,
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#059669',
@@ -421,4 +466,5 @@ function confirmReopenConsultation(formId, ticketId) {
     }
 }
 </script>
+@include('layouts.wa_image_lightbox')
 @endsection

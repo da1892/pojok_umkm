@@ -19,12 +19,11 @@ class PublicController extends Controller
                 ->take(12)
                 ->get();
 
-            // Ambil produk yang diaktifkan sebagai Unggulan oleh Admin (dibatasi maksimal 10 produk untuk beranda)
+            // Ambil semua produk yang diaktifkan sebagai Unggulan oleh Admin (tanpa batasan limit)
             $featuredProducts = \App\Models\User\Product::with('umkmProfile')
                 ->where('status', 'verified')
                 ->where('is_featured', true)
                 ->latest('updated_at')
-                ->take(10)
                 ->get();
 
             // 1. Data Agregat Pokok (dikonsolidasikan dalam 1 query SQL ke umkm_profiles)
@@ -80,7 +79,7 @@ class PublicController extends Controller
                 ->take(6)
                 ->get();
 
-            // 6. Data Koordinat & Marker Persebaran HANYA Produk Unggulan Terpilih untuk Peta Interaktif (Maksimal 2 produk per UMKM)
+            // 6. Data Koordinat & Marker Persebaran Produk Unggulan untuk Peta Interaktif (tanpa batasan jumlah)
             $featuredProductsForMap = \App\Models\User\Product::with('umkmProfile')
                 ->where('status', 'verified')
                 ->where('is_featured', true)
@@ -88,11 +87,7 @@ class PublicController extends Controller
                     $q->where('status', 'verified');
                 })
                 ->latest()
-                ->get()
-                ->groupBy('umkm_profile_id')
-                ->flatMap(function($group) {
-                    return $group->take(2);
-                });
+                ->get();
 
             $seenUmkmCount = [];
             $umkmMapList = $featuredProductsForMap->map(function($product) use (&$seenUmkmCount) {

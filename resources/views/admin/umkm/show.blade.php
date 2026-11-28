@@ -141,15 +141,15 @@
             <div class="pt-4 border-t border-slate-100 md:col-span-2 grid grid-cols-1 sm:grid-cols-3 gap-6">
                 <div>
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Nomor Induk Berusaha (NIB)</p>
-                    <p class="text-sm font-semibold text-slate-800">{{ $umkm->nib ?? 'Tidak dilampirkan' }}</p>
+                    <p class="text-sm font-semibold text-slate-800">{{ trim((string) ($umkm->nib ?? '')) ?: '-' }}</p>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sertifikasi PIRT</p>
-                    <p class="text-sm font-semibold text-slate-800">{{ $umkm->pirt ?? 'Tidak dilampirkan' }}</p>
+                    <p class="text-sm font-semibold text-slate-800">{{ trim((string) ($umkm->pirt ?? '')) ?: '-' }}</p>
                 </div>
                 <div>
                     <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1">Sertifikasi Halal</p>
-                    <p class="text-sm font-semibold text-slate-800">{{ $umkm->halal_cert ?? 'Tidak dilampirkan' }}</p>
+                    <p class="text-sm font-semibold text-slate-800">{{ trim((string) ($umkm->halal_cert ?? '')) ?: '-' }}</p>
                 </div>
             </div>
         </div>
@@ -175,7 +175,7 @@
                         </thead>
                         <tbody class="divide-y divide-slate-100">
                             @foreach($umkm->products as $product)
-                            <tr class="hover:bg-slate-50">
+                            <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors">
                                 <td class="px-4 py-3 font-medium text-slate-800">{{ $product->name }}</td>
                                 <td class="px-4 py-3">{{ $product->category }}</td>
                                 <td class="px-4 py-3">

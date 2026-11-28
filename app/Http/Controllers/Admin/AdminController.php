@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Mail\PasswordChangedMail;
 use Illuminate\Http\Request;
 use App\Models\User\User;
 use App\Models\User\UmkmProfile;
@@ -11,6 +12,8 @@ use App\Models\VisitorLog;
 use Carbon\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -27,23 +30,25 @@ class AdminController extends Controller
         $counts = Cache::remember('admin_dashboard_counts', 300, function() {
             return DB::selectOne("
                 SELECT
-                    (SELECT count(*) FROM umkm_profiles WHERE status = 'verified') as total_umkm,
-                    (SELECT count(*) FROM umkm_profiles WHERE created_at >= NOW() - INTERVAL '7 days') as new_umkm_this_week,
+                    (SELECT count(*) FROM umkm_profiles WHERE status != 'rejected') as total_umkm,
+                    (SELECT count(*) FROM umkm_profiles WHERE status = 'verified') as total_verified_umkm,
+                    (SELECT count(*) FROM umkm_profiles WHERE status != 'rejected' AND created_at >= NOW() - INTERVAL '7 days') as new_umkm_this_week,
                     (SELECT count(*) FROM products WHERE status = 'verified') as total_products,
-                    (SELECT count(*) FROM products WHERE status = 'verified' AND updated_at >= NOW() - INTERVAL '7 days') as new_products_this_week,
-                    (SELECT count(*) FROM consultations WHERE status IN ('menunggu', 'diproses')) as new_consultations,
-                    (SELECT count(*) FROM consultations WHERE status = 'selesai') as completed_consultations,
+                    (SELECT count(*) FROM products WHERE status = 'verified' AND created_at >= NOW() - INTERVAL '7 days') as new_products_this_week,
+                    (SELECT count(*) FROM consultations WHERE status IN ('menunggu', 'pending', 'baru')) as new_consultations,
+                    (SELECT count(*) FROM consultations WHERE status IN ('selesai', 'diterima', 'resolved')) as completed_consultations,
                     (SELECT count(*) FROM consultations) as total_all_consultations
             ");
         });
         $totalUmkm = (int)($counts->total_umkm ?? 0);
+        $totalVerifiedUmkm = (int)($counts->total_verified_umkm ?? 0);
         $newUmkmThisWeek = (int)($counts->new_umkm_this_week ?? 0);
         $totalProducts = (int)($counts->total_products ?? 0);
         $newProductsThisWeek = (int)($counts->new_products_this_week ?? 0);
         $newConsultations = (int)($counts->new_consultations ?? 0);
         $completedConsultations = (int)($counts->completed_consultations ?? 0);
         $totalAllConsultations = (int)($counts->total_all_consultations ?? 0);
-        $completionRate = $totalAllConsultations > 0 ? round(($completedConsultations / $totalAllConsultations) * 100) : 100;
+        $completionRate = $totalAllConsultations > 0 ? round(($completedConsultations / $totalAllConsultations) * 100) : 0;
 
         $stats = Cache::remember('admin_dashboard_stats', 3600, function() {
             // Data Distribusi per Wilayah (Kecamatan)
@@ -125,9 +130,9 @@ class AdminController extends Controller
                 'total_views' => (int)($vAgg->total_views ?? 0),
             ];
 
-            // 14 Hari Terakhir untuk Grafik Tren Kunjungan Harian
-            $chartStartDate = Carbon::now()->subDays(13)->startOfDay();
-            $dailyData = VisitorLog::where('visited_at', '>=', $chartStartDate)
+            // 14 Hari Terakhir & 1 Bulan Terakhir (30 Hari) untuk Grafik Tren Kunjungan Harian
+            $chartStartDate30 = Carbon::now()->subDays(29)->startOfDay();
+            $dailyData = VisitorLog::where('visited_at', '>=', $chartStartDate30)
                 ->selectRaw("DATE(visited_at) as visit_date, count(*) as views, count(DISTINCT session_id) as visitors")
                 ->groupByRaw("DATE(visited_at)")
                 ->orderByRaw("DATE(visited_at)")
@@ -147,6 +152,19 @@ class AdminController extends Controller
                 $visitorDailyChart['labels'][] = $dt->translatedFormat('d M');
                 $visitorDailyChart['views'][] = isset($dailyData[$key]) ? (int) $dailyData[$key]->views : 0;
                 $visitorDailyChart['visitors'][] = isset($dailyData[$key]) ? (int) $dailyData[$key]->visitors : 0;
+            }
+
+            $visitorMonthlyChart = [
+                'labels' => [],
+                'views' => [],
+                'visitors' => [],
+            ];
+            for ($i = 29; $i >= 0; $i--) {
+                $dt = Carbon::now()->subDays($i);
+                $key = $dt->toDateString();
+                $visitorMonthlyChart['labels'][] = $dt->translatedFormat('d M');
+                $visitorMonthlyChart['views'][] = isset($dailyData[$key]) ? (int) $dailyData[$key]->views : 0;
+                $visitorMonthlyChart['visitors'][] = isset($dailyData[$key]) ? (int) $dailyData[$key]->visitors : 0;
             }
 
             // Distribusi Perangkat (Mobile vs Desktop vs Tablet)
@@ -186,12 +204,19 @@ class AdminController extends Controller
                 'allCategoriesList',
                 'visitorSummary',
                 'visitorDailyChart',
+                'visitorMonthlyChart',
                 'visitorDeviceStats',
                 'visitorBrowserStats',
                 'visitorTopPages',
                 'monthlyConsultationsData'
             );
         });
+
+        // Pastikan struktur cache lama langsung diperbarui bila visitorMonthlyChart belum tersedia
+        if (!isset($stats['visitorMonthlyChart'])) {
+            Cache::forget('admin_dashboard_stats');
+            return $this->dashboard();
+        }
 
         // Data 25 Kecamatan dan 294 Desa asli Wonogiri dari master Excel
         if (!file_exists(public_path('wonogiri_wilayah.json'))) {
@@ -212,6 +237,7 @@ class AdminController extends Controller
             'pendingUmkms' => $pendingUmkms, 
             'pendingProducts' => $pendingProducts, 
             'totalUmkm' => $totalUmkm, 
+            'totalVerifiedUmkm' => $totalVerifiedUmkm,
             'newUmkmThisWeek' => $newUmkmThisWeek,
             'totalProducts' => $totalProducts,
             'newProductsThisWeek' => $newProductsThisWeek,
@@ -640,23 +666,6 @@ class AdminController extends Controller
             ->take(10)
             ->get();
 
-        // Log Kunjungan dengan filter & pagination
-        $logQuery = VisitorLog::latest('visited_at');
-        if ($request->filled('q')) {
-            $q = $request->q;
-            $logQuery->where(function($b) use ($q) {
-                $b->where('ip_address', 'like', "%{$q}%")
-                  ->orWhere('page_name', 'like', "%{$q}%")
-                  ->orWhere('url', 'like', "%{$q}%")
-                  ->orWhere('browser', 'like', "%{$q}%")
-                  ->orWhere('platform', 'like', "%{$q}%");
-            });
-        }
-        if ($request->filled('device_filter')) {
-            $logQuery->where('device', $request->device_filter);
-        }
-        $visitorLogs = $logQuery->paginate(15)->withQueryString();
-
         return view('admin.visitors.index', compact(
             'period',
             'periodLabel',
@@ -672,8 +681,7 @@ class AdminController extends Controller
             'deviceStats',
             'browserStats',
             'platformStats',
-            'topPages',
-            'visitorLogs'
+            'topPages'
         ));
     }
 
@@ -1744,6 +1752,15 @@ class AdminController extends Controller
         $user->update([
             'password' => Hash::make($request->password),
         ]);
+
+        try {
+            Mail::to($user->email)->send(new PasswordChangedMail($user, now(), null, true));
+        } catch (\Throwable $e) {
+            Log::warning('Gagal mengirim email notifikasi reset sandi oleh admin: ' . $e->getMessage(), [
+                'user_id' => $user->id,
+                'email' => $user->email,
+            ]);
+        }
 
         return back()->with('success', "Kata sandi untuk pengguna '{$user->name}' ({$user->email}) berhasil diperbarui menjadi: {$request->password}");
     }

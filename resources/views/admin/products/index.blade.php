@@ -213,7 +213,10 @@
                 </thead>
                 <tbody class="divide-y divide-slate-100">
                     @forelse($products as $product)
-                    <tr class="hover:bg-slate-50/70 transition-colors group">
+                    @php
+                        $rowBgClass = $loop->even ? 'bg-slate-100' : 'bg-white';
+                    @endphp
+                    <tr class="{{ $rowBgClass }} hover:bg-slate-200/45 transition-colors group">
                         <!-- Product Info & Image (Bisa diklik untuk Preview) -->
                         <td class="px-4 py-3 align-middle">
                             <div class="flex items-center gap-3">
@@ -307,7 +310,7 @@
                         </td>
 
                         <!-- Actions (Visual Icon Only, sama persis seperti di Data UMKM) -->
-                        <td class="px-3 py-3 sm:px-4 sm:py-3.5 text-center whitespace-nowrap align-middle sticky right-0 bg-white group-hover:bg-slate-50/95 transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
+                        <td class="px-3 py-3 sm:px-4 sm:py-3.5 text-center whitespace-nowrap align-middle sticky right-0 {{ $rowBgClass }} transition-colors z-10 border-l border-slate-100 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">
                             <div class="flex items-center justify-center gap-2">
                                 <!-- Lihat Detail / Pratinjau Produk -->
                                 <button type="button" 
@@ -645,7 +648,7 @@
         document.getElementById('qv-legal-pirt').className = prod.umkm.has_pirt ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-400';
         document.getElementById('qv-legal-halal').className = prod.umkm.has_halal ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 text-emerald-800' : 'px-2 py-0.5 rounded text-[10px] font-medium bg-slate-100 text-slate-400';
 
-        // Batasan Maksimal 2 Produk Unggulan per UMKM notice
+        // Status Produk Unggulan notice
         const featuredNoticeBox = document.getElementById('qv-umkm-featured-box');
         const featuredNoticeText = document.getElementById('qv-umkm-featured-text');
 
@@ -654,18 +657,10 @@
 
         if (isCurrentlyFeatured) {
             featuredNoticeBox.className = 'p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs flex items-start gap-2';
-            featuredNoticeText.innerHTML = '<span class="font-bold">⭐ Produk Unggulan:</span> Produk ini sedang aktif ditampilkan di etalase Produk Unggulan Beranda dan titik Peta Wonogiri (Kuota aktif: ' + activeFeaturedList.length + '/2 produk untuk toko ini).';
+            featuredNoticeText.innerHTML = '<span class="font-bold">⭐ Produk Unggulan:</span> Produk ini sedang aktif ditampilkan di etalase Produk Unggulan Beranda dan titik Peta Wonogiri (Total unggulan toko ini: ' + activeFeaturedList.length + ' produk).';
         } else {
-            if (activeFeaturedList.length >= 2) {
-                featuredNoticeBox.className = 'p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-950 text-xs flex items-start gap-2';
-                featuredNoticeText.innerHTML = '<span class="font-bold">🔄 Kuota Penuh (2/2):</span> Toko ini sudah memiliki 2 produk unggulan aktif: <em>' + activeFeaturedList.join(', ') + '</em>. Jika Anda menjadikan produk ini unggulan, produk paling lama otomatis digantikan.';
-            } else if (activeFeaturedList.length === 1) {
-                featuredNoticeBox.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs flex items-start gap-2';
-                featuredNoticeText.innerHTML = '<span class="font-bold">⚪ Bukan Unggulan:</span> Toko ini memiliki 1 produk unggulan (' + activeFeaturedList[0] + '). Masih tersedia 1 slot kuota untuk toko ini.';
-            } else {
-                featuredNoticeBox.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs flex items-start gap-2';
-                featuredNoticeText.innerHTML = '<span class="font-bold">⚪ Bukan Unggulan:</span> Toko ini belum memiliki produk unggulan (Maksimal 2 produk per UMKM).';
-            }
+            featuredNoticeBox.className = 'p-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-700 text-xs flex items-start gap-2';
+            featuredNoticeText.innerHTML = '<span class="font-bold">⚪ Bukan Unggulan:</span> Klik tombol di bawah untuk menambahkan produk ini ke daftar Produk Unggulan di Beranda & Peta tanpa batasan kuota.';
         }
 
         // Action URLs

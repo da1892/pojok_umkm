@@ -202,7 +202,7 @@
                                 @php
                                     $pPercent = $totalViews > 0 ? round(($p->count / $totalViews) * 100, 1) : 0;
                                 @endphp
-                                <tr class="hover:bg-slate-50/80 transition-colors">
+                                <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors">
                                     <td class="px-4 py-3.5 font-bold text-slate-800 flex items-center gap-2">
                                         <span class="w-5 h-5 rounded-full bg-red-50 text-[#800000] text-[10px] font-black flex items-center justify-center shrink-0">
                                             {{ $idx + 1 }}
@@ -239,106 +239,6 @@
         </div>
 
     </div>
-
-    <!-- Real-Time Activity Log Table -->
-    <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs overflow-hidden">
-        <div class="p-6 border-b border-slate-100 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
-                <h3 class="text-base font-bold text-slate-800">Log Aktivitas Kunjungan Terkini</h3>
-                <p class="text-xs text-slate-500 mt-0.5">Catatan riwayat interaksi pengguna saat membuka halaman Pojok UMKM.</p>
-            </div>
-
-            <!-- Search & Filter Log -->
-            <form action="{{ route('admin.visitors') }}" method="GET" class="flex items-center gap-2 flex-wrap">
-                <input type="hidden" name="period" value="{{ $period }}">
-                
-                <select name="device_filter" onchange="this.form.submit()" class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl px-3 py-2 focus:outline-none focus:border-[#800000]">
-                    <option value="">Semua Perangkat</option>
-                    <option value="Mobile" {{ request('device_filter') === 'Mobile' ? 'selected' : '' }}>Mobile</option>
-                    <option value="Desktop" {{ request('device_filter') === 'Desktop' ? 'selected' : '' }}>Desktop</option>
-                    <option value="Tablet" {{ request('device_filter') === 'Tablet' ? 'selected' : '' }}>Tablet</option>
-                </select>
-
-                <div class="relative">
-                    <input type="text" name="q" value="{{ request('q') }}" placeholder="Cari IP / Halaman..." class="bg-slate-50 border border-slate-200 text-slate-700 text-xs rounded-xl pl-9 pr-3 py-2 w-48 focus:outline-none focus:border-[#800000]" style="padding-left: 2.25rem !important;">
-                    <svg class="w-4 h-4 text-slate-400 absolute left-2.5 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
-                </div>
-
-                <button type="submit" class="bg-[#800000] text-white px-3.5 py-2 rounded-xl text-xs font-semibold hover:bg-[#600000] transition-colors">
-                    Filter
-                </button>
-            </form>
-        </div>
-
-        <div class="overflow-x-auto table-scrollbar -mx-px">
-            <table class="w-full min-w-[760px] text-left text-xs border-collapse">
-                <thead class="bg-slate-50 text-slate-600 uppercase text-[10px] font-bold tracking-wider">
-                    <tr>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">Waktu Akses</th>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">IP Address</th>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">Halaman Diakses</th>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">Perangkat</th>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">Browser & Platform</th>
-                        <th class="px-4 sm:px-6 py-3.5 whitespace-nowrap">Rujukan (Referer)</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-slate-100">
-                    @forelse($visitorLogs as $log)
-                        <tr class="hover:bg-slate-50/70 transition-colors">
-                            <td class="px-6 py-3.5 text-slate-600 whitespace-nowrap font-medium">
-                                {{ $log->visited_at ? $log->visited_at->translatedFormat('d M Y, H:i:s') : '-' }}
-                            </td>
-                            <td class="px-6 py-3.5 font-mono text-slate-700 font-semibold">
-                                {{ $log->ip_address }}
-                            </td>
-                            <td class="px-6 py-3.5">
-                                <span class="font-bold text-slate-800 block">{{ $log->page_name ?: 'Halaman Publik' }}</span>
-                                <span class="text-[11px] text-slate-400 truncate max-w-[200px] block font-mono">{{ parse_url($log->url, PHP_URL_PATH) ?: '/' }}</span>
-                            </td>
-                            <td class="px-6 py-3.5">
-                                @if($log->device === 'Mobile')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-blue-50 text-blue-700">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M8 21h8a2 2 0 002-2V5a2 2 0 00-2-2H8a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                        Mobile
-                                    </span>
-                                @elseif($log->device === 'Tablet')
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-50 text-amber-700">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 18h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                                        Tablet
-                                    </span>
-                                @else
-                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-slate-100 text-slate-700">
-                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.75 17L9 20l-1 1h8l-1-1-.75-3M3 13h18M5 17h14a2 2 0 002-2V5a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path></svg>
-                                        Desktop
-                                    </span>
-                                @endif
-                            </td>
-                            <td class="px-6 py-3.5 text-slate-700">
-                                <span class="font-bold">{{ $log->browser }}</span>
-                                <span class="text-slate-400 text-[11px]">({{ $log->platform }})</span>
-                            </td>
-                            <td class="px-6 py-3.5 text-slate-500 text-[11px] truncate max-w-[180px]">
-                                {{ $log->referer ? parse_url($log->referer, PHP_URL_HOST) : 'Langsung (Direct)' }}
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="6" class="px-6 py-12 text-center text-slate-400 italic">
-                                Belum ada riwayat kunjungan yang sesuai dengan filter.
-                            </td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
-        </div>
-
-        @if($visitorLogs->hasPages())
-        <div class="p-4 border-t border-slate-100 bg-slate-50/50">
-            {{ $visitorLogs->links() }}
-        </div>
-        @endif
-    </div>
-
 </div>
 
 <!-- Inisialisasi Chart.js -->

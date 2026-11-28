@@ -58,27 +58,15 @@
                         <div class="flex flex-wrap items-center gap-2 sm:gap-3">
                             <h3 class="text-lg sm:text-xl font-black font-mono text-[#800000] select-all tracking-wide break-all">{{ $consultation->ticket_id }}</h3>
                             
-                            <!-- Tombol Salin ID -->
+                            <!-- Tombol Salin ID Tiket -->
                             <button type="button" onclick="copyTicketId('{{ $consultation->ticket_id }}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-red-100/70 hover:bg-red-100 text-[#800000] border border-red-200 rounded-lg text-xs font-bold transition-all shadow-2xs active:scale-95 shrink-0" title="Salin ID Tiket ke Clipboard">
                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
-                                <span class="copy-label">Salin ID</span>
-                            </button>
-
-                            <!-- Tombol Salin Link URL -->
-                            <button type="button" onclick="copyDirectUrl('{{ route('konsultasi.cek', ['ticket_id' => $consultation->ticket_id]) }}', this)" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 rounded-lg text-xs font-semibold transition-all shadow-2xs active:scale-95 shrink-0" title="Salin Link Status Langsung">
-                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"></path></svg>
-                                <span class="copy-url-label">Salin Link</span>
+                                <span class="copy-label">Salin ID Tiket</span>
                             </button>
                         </div>
                     </div>
                     
                     <div class="flex items-center gap-2.5 shrink-0 flex-wrap">
-                        @if($consultation->status !== 'selesai' && $consultation->status !== 'ditolak')
-                        <button type="button" onclick="openFinishModal('{{ $consultation->ticket_id }}', '{{ $consultation->id }}')" class="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg text-xs font-bold transition-all shadow-xs hover:shadow-sm active:scale-95 cursor-pointer" title="Tandai Selesai jika kendala/pertanyaan Anda sudah terjawab">
-                            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                            <span>Selesaikan Sesi</span>
-                        </button>
-                        @endif
 
                         @if($consultation->status == 'menunggu')
                             <span class="inline-flex items-center gap-1.5 bg-yellow-100 text-yellow-800 px-4 py-2 rounded-full text-sm font-bold shadow-sm">
@@ -269,7 +257,7 @@
                                             <div class="whitespace-pre-line">{{ $msg->message }}</div>
                                         
                                         @if(!empty($msg->attachments_list))
-                                            <div class="mt-4 pt-4 border-t border-slate-200">
+                                            <div class="mt-4 pt-4 border-t border-slate-200 wa-gallery-group">
                                                 <p class="text-xs font-semibold text-slate-500 mb-2.5">Lampiran Berkas ({{ count($msg->attachments_list) }}):</p>
                                                 <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
                                                     @foreach($msg->attachments_list as $attachItem)
@@ -279,6 +267,8 @@
                                                             $attachFileExists = is_object($attachItem) ? $attachItem->exists : (file_exists(public_path('storage/' . $attachItem)) || \Illuminate\Support\Facades\Storage::disk('public')->exists((string)$attachItem));
                                                             $attachSrc = is_object($attachItem) ? $attachItem->view_url : asset('storage/' . $attachItem);
                                                             $attachName = is_object($attachItem) ? $attachItem->name : basename((string)$attachItem);
+                                                            $userPhotoKey = 'user-msg-' . ($msg->id ?? $loop->parent->index) . '-att-' . $loop->index;
+                                                            $userCaption = 'Foto Lampiran ' . $loop->iteration;
                                                         @endphp
                                                         @if(!$attachFileExists)
                                                             <div class="bg-amber-50 p-3 rounded-xl border border-amber-200 flex items-center gap-2.5 text-xs text-amber-800">
@@ -290,13 +280,13 @@
                                                             </div>
                                                         @elseif($isImage)
                                                             <div class="space-y-1.5 bg-white p-2.5 rounded-xl border border-slate-200">
-                                                                <a href="{{ $attachSrc }}" target="_blank" class="block group overflow-hidden rounded-lg">
+                                                                <button type="button" onclick="openWaImageViewer(this)" data-wa-key="{{ $userPhotoKey }}" data-wa-src="{{ $attachSrc }}" data-wa-name="{{ $attachName }}" data-wa-caption="{{ $userCaption }}" class="block w-full group overflow-hidden rounded-lg cursor-zoom-in focus:outline-none">
                                                                     <img src="{{ $attachSrc }}" alt="Lampiran" class="w-full h-36 object-cover rounded-lg border border-slate-100 group-hover:scale-105 transition-all">
-                                                                </a>
-                                                                <a href="{{ $attachSrc }}" target="_blank" class="inline-flex items-center gap-1 text-xs text-[#800000] font-semibold hover:underline">
+                                                                </button>
+                                                                <button type="button" onclick="openWaImageViewer(this)" data-wa-key="{{ $userPhotoKey }}" data-wa-src="{{ $attachSrc }}" data-wa-name="{{ $attachName }}" data-wa-caption="{{ $userCaption }}" class="inline-flex items-center gap-1 text-xs text-[#800000] font-semibold hover:underline cursor-pointer">
                                                                     <span>Lihat Gambar Penuh</span>
-                                                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
-                                                                </a>
+                                                                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0zM10 7v6m3-3H7"/></svg>
+                                                                </button>
                                                             </div>
                                                         @else
                                                             <div class="bg-white p-3 rounded-xl border border-slate-200 flex items-center justify-between">
@@ -304,9 +294,9 @@
                                                                     <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13"></path></svg>
                                                                     <span class="text-xs font-semibold text-slate-700 truncate">{{ $attachName }} ({{ strtoupper($extension) }})</span>
                                                                 </div>
-                                                                <a href="{{ $attachSrc }}" target="_blank" download="{{ $attachName }}" class="shrink-0 text-xs text-[#800000] font-bold hover:underline ml-2">
+                                                                <button type="button" onclick="triggerSafeDownload(this.getAttribute('data-dl-src'), this.getAttribute('data-dl-name'))" data-dl-src="{{ $attachSrc }}" data-dl-name="{{ $attachName }}" class="shrink-0 text-xs text-[#800000] font-bold hover:underline ml-2 cursor-pointer">
                                                                     Unduh &rarr;
-                                                                </a>
+                                                                </button>
                                                             </div>
                                                         @endif
                                                     @endforeach
@@ -404,21 +394,14 @@
                         <!-- Form Balas Aktif: Hanya muncul jika pertanyaan sudah dijawab admin dan tiket masih terbuka -->
                         <div class="mt-8 pt-8 border-t border-slate-200 reveal">
                             <div class="bg-gradient-to-r from-red-50/70 via-rose-50/50 to-white border-2 border-red-200 rounded-2xl p-6 sm:p-7 shadow-xs">
-                                <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 mb-4">
-                                    <div class="flex items-center gap-3">
-                                        <div class="w-9 h-9 rounded-full bg-[#800000] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
-                                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
-                                        </div>
-                                        <div>
-                                            <h4 class="font-bold text-slate-900 text-base">Balas Tanggapan Admin</h4>
-                                            <p class="text-xs text-slate-500">Pertanyaan Anda telah dijawab oleh Admin. Kirim balasan lanjutan atau selesaikan sesi jika sudah cukup.</p>
-                                        </div>
+                                <div class="flex items-center gap-3 mb-4">
+                                    <div class="w-9 h-9 rounded-full bg-[#800000] text-white flex items-center justify-center font-bold text-sm shadow-xs shrink-0">
+                                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/></svg>
                                     </div>
-
-                                    <button type="button" onclick="openFinishModal('{{ $consultation->ticket_id }}', '{{ $consultation->id }}')" class="inline-flex items-center gap-1.5 px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold transition-all shadow-xs active:scale-95 cursor-pointer shrink-0" title="Tandai Selesai jika kendala Anda sudah terjawab">
-                                        <svg class="w-3.5 h-3.5 text-emerald-100" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                        <span>✓ Masalah Sudah Selesai</span>
-                                    </button>
+                                    <div>
+                                        <h4 class="font-bold text-slate-900 text-base">Balas Tanggapan Admin</h4>
+                                        <p class="text-xs text-slate-500">Pertanyaan Anda telah dijawab oleh Admin. Kirim balasan lanjutan di bawah ini jika masih diperlukan.</p>
+                                    </div>
                                 </div>
 
                                 <form action="{{ route('konsultasi.cek.balas', ['ticket_id' => $consultation->ticket_id]) }}" method="POST" enctype="multipart/form-data" class="space-y-4">
@@ -465,72 +448,6 @@
                             </div>
                         </div>
                     @endif
-                </div>
-            </div>
-
-            <!-- Modal Konfirmasi Selesai Konsultasi Interaktif -->
-            <div id="modalFinishConsultation_{{ $consultation->id }}" class="fixed inset-0 z-50 hidden overflow-y-auto bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-                <div class="bg-white rounded-3xl max-w-lg w-full p-6 sm:p-8 shadow-2xl border border-slate-100 relative transform transition-all duration-300 scale-95 opacity-0 modal-container">
-                    
-                    <!-- Tombol Close Modal -->
-                    <button type="button" onclick="closeFinishModal('{{ $consultation->id }}')" class="absolute top-5 right-5 text-slate-400 hover:text-slate-600 p-2 rounded-full hover:bg-slate-100 transition-colors" title="Batal & Tutup">
-                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
-                    </button>
-
-                    <form action="{{ route('konsultasi.cek.selesai', ['ticket_id' => $consultation->ticket_id]) }}" method="POST" class="space-y-5">
-                        @csrf
-                        
-                        <div class="text-center">
-                            <div class="w-16 h-16 rounded-2xl bg-emerald-50 text-emerald-600 border border-emerald-200 flex items-center justify-center mx-auto mb-4 shadow-sm">
-                                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                            </div>
-                            <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold bg-emerald-100 text-emerald-800 mb-2">
-                                TIKET #{{ $consultation->ticket_id }}
-                            </span>
-                            <h3 class="text-xl font-black text-slate-900">Selesaikan Sesi Konsultasi?</h3>
-                            <p class="text-xs sm:text-sm text-slate-600 mt-1 max-w-sm mx-auto leading-relaxed">
-                                Tandai sesi ini sebagai selesai jika seluruh kendala atau pertanyaan usaha Anda telah terjawab dengan jelas oleh Admin Dinas.
-                            </p>
-                        </div>
-
-                        <!-- Rating Bintang Kepuasan -->
-                        <div class="bg-slate-50 p-4 rounded-2xl border border-slate-200 text-center">
-                            <label class="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-2">
-                                Tingkat Kepuasan Pelayanan Dinas:
-                            </label>
-                            <div class="flex items-center justify-center gap-2 mb-2" id="starGroup_{{ $consultation->id }}">
-                                @for($i = 1; $i <= 5; $i++)
-                                    <button type="button" onclick="setRating('{{ $consultation->id }}', {{ $i }})" class="star-btn-{{ $consultation->id }} text-3xl transition-transform hover:scale-125 focus:outline-none cursor-pointer" data-value="{{ $i }}" title="{{ $i }} Bintang">
-                                        ⭐
-                                    </button>
-                                @endfor
-                            </div>
-                            <input type="hidden" name="rating" id="ratingInput_{{ $consultation->id }}" value="5">
-                            <p class="text-xs font-bold text-emerald-700" id="ratingLabel_{{ $consultation->id }}">
-                                Sangat Puas ⭐⭐⭐⭐⭐ (5/5)
-                            </p>
-                        </div>
-
-                        <!-- Catatan / Ulasan Pemohon (Opsional) -->
-                        <div>
-                            <label class="block text-xs font-bold text-slate-700 mb-1.5">
-                                Catatan / Ulasan / Ucapan Terima Kasih (Opsional):
-                            </label>
-                            <textarea name="feedback" rows="3" placeholder="Contoh: Terima kasih banyak atas panduan sertifikasi halal & NIB-nya, penjelasan staf dinas sangat jelas dan mudah dipahami..." class="w-full px-4 py-3 bg-white border-2 border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 placeholder:text-slate-400 focus:ring-4 focus:ring-emerald-500/15 focus:border-emerald-600 outline-none transition-all resize-none shadow-xs"></textarea>
-                            <p class="text-[11px] text-slate-400 mt-1">Ulasan Anda akan tercatat resmi di riwayat sesi konsultasi.</p>
-                        </div>
-
-                        <!-- Tombol Batal & Konfirmasi Selesai -->
-                        <div class="grid grid-cols-2 gap-3 pt-2">
-                            <button type="button" onclick="closeFinishModal('{{ $consultation->id }}')" class="w-full px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold text-xs sm:text-sm transition-all cursor-pointer">
-                                Batal
-                            </button>
-                            <button type="submit" class="w-full px-4 py-3 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl font-bold text-xs sm:text-sm shadow-md shadow-emerald-600/20 transition-all active:scale-95 cursor-pointer flex items-center justify-center gap-1.5">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
-                                <span>Ya, Selesaikan</span>
-                            </button>
-                        </div>
-                    </form>
                 </div>
             </div>
             @endforeach
@@ -618,83 +535,6 @@
         });
     }
 
-    // Salin URL Langsung
-    function copyDirectUrl(url, btnElement) {
-        copyToClipboard(url).then(function() {
-            if (btnElement) {
-                var label = btnElement.querySelector('.copy-url-label');
-                var originalText = label ? label.textContent : '';
-                if (label) label.textContent = 'Link Tersalin! ✓';
-                btnElement.classList.add('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
-                setTimeout(function() {
-                    if (label) label.textContent = originalText;
-                    btnElement.classList.remove('bg-emerald-50', 'text-emerald-700', 'border-emerald-300');
-                }, 2000);
-            }
-            showToast('Link halaman status berhasil disalin ke clipboard!');
-        }).catch(function() {
-            showToast('Gagal menyalin link.', '!');
-        });
-    }
-
-    // Modal Selesaikan Sesi Konsultasi Interaktif
-    function openFinishModal(ticketId, id) {
-        var modal = document.getElementById('modalFinishConsultation_' + id);
-        if (modal) {
-            modal.classList.remove('hidden');
-            setTimeout(function() {
-                var container = modal.querySelector('.modal-container');
-                if (container) {
-                    container.classList.remove('scale-95', 'opacity-0');
-                    container.classList.add('scale-100', 'opacity-100');
-                }
-            }, 20);
-        }
-    }
-
-    function closeFinishModal(id) {
-        var modal = document.getElementById('modalFinishConsultation_' + id);
-        if (modal) {
-            var container = modal.querySelector('.modal-container');
-            if (container) {
-                container.classList.remove('scale-100', 'opacity-100');
-                container.classList.add('scale-95', 'opacity-0');
-            }
-            setTimeout(function() {
-                modal.classList.add('hidden');
-            }, 200);
-        }
-    }
-
-    function setRating(id, val) {
-        var input = document.getElementById('ratingInput_' + id);
-        if (input) input.value = val;
-
-        var label = document.getElementById('ratingLabel_' + id);
-        var labels = {
-            5: 'Sangat Puas ⭐⭐⭐⭐⭐ (5/5)',
-            4: 'Puas ⭐⭐⭐⭐ (4/5)',
-            3: 'Cukup ⭐⭐⭐ (3/5)',
-            2: 'Kurang Puas ⭐⭐ (2/5)',
-            1: 'Tidak Puas ⭐ (1/5)'
-        };
-        if (label && labels[val]) {
-            label.textContent = labels[val];
-        }
-
-        var buttons = document.querySelectorAll('.star-btn-' + id);
-        buttons.forEach(function(btn) {
-            var btnVal = parseInt(btn.getAttribute('data-value'));
-            if (btnVal <= val) {
-                btn.style.opacity = '1';
-                btn.style.filter = 'none';
-            } else {
-                btn.style.opacity = '0.35';
-                btn.style.filter = 'grayscale(100%)';
-            }
-        });
-    }
-
     document.addEventListener("DOMContentLoaded", function() {
         // Intercept form submit agar diarahkan langsung ke URL path: /konsultasi/cek/{ticket_id}
         var form = document.getElementById('cekKonsultasiForm');
@@ -749,4 +589,5 @@
         @endif
     });
 </script>
+@include('layouts.wa_image_lightbox')
 @endsection

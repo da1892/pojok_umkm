@@ -28,7 +28,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($pendingUmkms as $umkm)
-                        <tr class="hover:bg-slate-50/50 transition-colors">
+                        <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors">
                             <td class="px-5 py-3.5 font-bold text-[#800000]">
                                 {{ $umkm->business_name }}
                                 <div class="text-[11px] font-normal text-slate-500">
@@ -102,7 +102,7 @@
                     </thead>
                     <tbody class="divide-y divide-slate-100">
                         @forelse($pendingProducts as $product)
-                        <tr class="hover:bg-slate-50/50 transition-colors group">
+                        <tr class="{{ $loop->even ? 'bg-slate-100' : 'bg-white' }} hover:bg-slate-200/45 transition-colors group">
                             <td class="px-5 py-3.5">
                                 <div class="flex items-center gap-3">
                                     <div class="w-9 h-9 rounded-lg border border-slate-200 bg-slate-100 overflow-hidden shrink-0">
@@ -236,15 +236,15 @@
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">NIB</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->nib ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->nib ?? '')) ?: '-' }}</span>
                     </div>
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">Sertifikasi PIRT</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->pirt ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->pirt ?? '')) ?: '-' }}</span>
                     </div>
                     <div class="p-3 rounded-lg border border-slate-200 bg-white">
                         <span class="text-[10px] font-semibold text-slate-400 block">Sertifikasi Halal</span>
-                        <span class="font-bold text-slate-800 text-xs">{{ $umkm->halal_cert ?: 'Tidak dilampirkan' }}</span>
+                        <span class="font-bold text-slate-800 text-xs">{{ trim((string) ($umkm->halal_cert ?? '')) ?: '-' }}</span>
                     </div>
                 </div>
             </div>

@@ -467,9 +467,9 @@
     </div>
 
     <div class="step-box">
-        <div class="step-header">Langkah 6: Menandai Produk Unggulan (Maksimal 2 Produk)</div>
+        <div class="step-header">Langkah 6: Menandai Produk Unggulan</div>
         <p class="step-desc">
-            Jika produk tersebut adalah produk paling laris atau paling diandalkan, centang kotak <strong>"Jadikan Produk Unggulan"</strong>. Setiap UMKM mendapat jatah <strong>maksimal 2 produk unggulan</strong> yang akan dipajang di halaman depan peta website.
+            Jika produk tersebut adalah produk paling laris atau paling diandalkan, centang kotak <strong>"Jadikan Produk Unggulan"</strong>. Produk unggulan akan dipajang secara khusus di etalase depan beranda dan titik peta interaktif website.
         </p>
     </div>
 
