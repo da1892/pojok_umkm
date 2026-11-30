@@ -581,69 +581,74 @@
                     <table class="w-full text-left text-[11px] border-collapse">
                         <thead class="bg-emerald-100/70 text-emerald-900 font-bold text-[10px] uppercase tracking-wider">
                             <tr>
-                                <th class="px-2.5 py-1.5 border-b border-emerald-200">Nama Kolom di Tabel</th>
+                                <th class="px-2.5 py-1.5 border-b border-emerald-200">Nama Kolom di Template</th>
                                 <th class="px-2 py-1.5 border-b border-emerald-200 text-center">Status</th>
                                 <th class="px-2.5 py-1.5 border-b border-emerald-200">Penjelasan & Format</th>
                             </tr>
                         </thead>
                         <tbody class="divide-y divide-emerald-100 text-slate-700">
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Nama Usaha</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-red-100 text-red-700">Wajib</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nama toko atau brand UMKM (cth: <em>Mete Berkah Wonogiri</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Nama Pemilik</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">nama_pemilik</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
                                 <td class="px-2.5 py-1.5 text-slate-600">Nama lengkap pelaku UMKM (cth: <em>Budi Santoso</em>)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Email</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">email</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Email login akun (otomatis dibuatkan jika kosong)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Email login akun (otomatis dibuatkan sistem jika dikosongkan)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Password</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">password</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Kata sandi akun (default: <em>PojokUmkm2026!</em>)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Kata sandi akun (default: <em>PojokUmkm2026!</em> jika kosong)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Jenis Kelamin</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">gender</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Isi dengan <strong>L</strong> (Laki-laki) atau <strong>P</strong> (Perempuan)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Jenis kelamin: isi dengan <strong>L</strong> (Laki-laki) atau <strong>P</strong> (Perempuan)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">No WhatsApp</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">nama_usaha</td>
+                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-red-100 text-red-700">Wajib</span></td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Nama toko atau brand UMKM (cth: <em>Mete Berkah Wonogiri</em>)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">no_whatsapp</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800">Dianjurkan</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nomor WhatsApp aktif pemesanan (cth: <em>081234567890</em>)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Nomor kontak WhatsApp aktif (cth: <em>081234567890</em>)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Kecamatan</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">kecamatan</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800">Dianjurkan</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Kecamatan di Wonogiri (cth: <em>Wonogiri</em>, <em>Baturetno</em>)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Kecamatan di Kabupaten Wonogiri (cth: <em>Wonogiri</em>, <em>Baturetno</em>)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Desa</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">desa</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
                                 <td class="px-2.5 py-1.5 text-slate-600">Nama kelurahan atau desa lokasi usaha (cth: <em>Giriwono</em>)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Alamat</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">alamat</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Alamat lengkap fisik toko / rumah produksi</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Alamat lengkap fisik toko / tempat produksi</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Nomor NIB</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">kategori_produk</td>
+                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Kategori usaha (cth: <em>Makanan & Minuman</em>, <em>Kerajinan</em>, <em>Batik/Fashion</em>)</td>
+                            </tr>
+                            <tr>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">NIB</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
                                 <td class="px-2.5 py-1.5 text-slate-600">Nomor Induk Berusaha 13 digit dari sistem OSS</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Izin PIRT</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">P-IRT</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Izin Pangan Industri Rumah Tangga (khusus makanan/minuman)</td>
+                                <td class="px-2.5 py-1.5 text-slate-600">Izin Pangan Industri Rumah Tangga (khusus produk makanan/minuman)</td>
                             </tr>
                             <tr>
-                                <td class="px-2.5 py-1.5 font-bold text-slate-900 whitespace-nowrap">Sertifikat Halal</td>
+                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">Sertifikat Halal</td>
                                 <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
                                 <td class="px-2.5 py-1.5 text-slate-600">Nomor sertifikat halal resmi dari BPJPH / Kemenag</td>
                             </tr>

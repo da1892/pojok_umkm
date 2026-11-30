@@ -1819,16 +1819,16 @@ class AdminController extends Controller
                 $handle = fopen('php://output', 'w');
                 fwrite($handle, "\xEF\xBB\xBF");
 
-                // Baris 1: Header dengan nama kolom yang jelas dan baku
+                // Baris 1: Header persis sesuai nama kolom yang ditentukan
                 fputcsv($handle, [
-                    'Nama Pemilik', 'Email', 'Password', 'Jenis Kelamin', 'Nama Usaha', 'No WhatsApp',
-                    'Kecamatan', 'Desa', 'Alamat', 'Nomor NIB', 'Izin PIRT', 'Sertifikat Halal'
+                    'nama_pemilik', 'email', 'password', 'gender', 'nama_usaha', 'no_whatsapp',
+                    'kecamatan', 'desa', 'alamat', 'kategori_produk', 'NIB', 'P-IRT', 'Sertifikat Halal'
                 ], ';', '"', "\\");
 
-                // Baris 2: Contoh data pengisian yang jelas
+                // Baris 2: Contoh data pengisian
                 fputcsv($handle, [
                     'Budi Santoso', 'budi.santoso@example.com', 'password123', 'L', 'Mete Berkah Wonogiri', '081234567890',
-                    'Wonogiri', 'Giriwono', 'Jl. Ahmad Yani No. 12', '1234567890123', 'P-IRT 2063312010123-26', 'ID3311000012345'
+                    'Wonogiri', 'Giriwono', 'Jl. Ahmad Yani No. 12', 'Makanan & Minuman', '1234567890123', 'P-IRT 2063312010123-26', 'ID3311000012345'
                 ], ';', '"', "\\");
 
                 fclose($handle);
@@ -1943,18 +1943,19 @@ class AdminController extends Controller
 </styleSheet>');
 
         $headers = [
-            ['col' => 'Nama Pemilik', 'width' => 24],
-            ['col' => 'Email', 'width' => 28],
-            ['col' => 'Password', 'width' => 18],
-            ['col' => 'Jenis Kelamin', 'width' => 16],
-            ['col' => 'Nama Usaha', 'width' => 30],
-            ['col' => 'No WhatsApp', 'width' => 20],
-            ['col' => 'Kecamatan', 'width' => 20],
-            ['col' => 'Desa', 'width' => 20],
-            ['col' => 'Alamat', 'width' => 36],
-            ['col' => 'Nomor NIB', 'width' => 22],
-            ['col' => 'Izin PIRT', 'width' => 26],
-            ['col' => 'Sertifikat Halal', 'width' => 24],
+            ['col' => 'nama_pemilik', 'width' => 22],
+            ['col' => 'email', 'width' => 28],
+            ['col' => 'password', 'width' => 18],
+            ['col' => 'gender', 'width' => 12],
+            ['col' => 'nama_usaha', 'width' => 28],
+            ['col' => 'no_whatsapp', 'width' => 18],
+            ['col' => 'kecamatan', 'width' => 18],
+            ['col' => 'desa', 'width' => 18],
+            ['col' => 'alamat', 'width' => 32],
+            ['col' => 'kategori_produk', 'width' => 22],
+            ['col' => 'NIB', 'width' => 18],
+            ['col' => 'P-IRT', 'width' => 24],
+            ['col' => 'Sertifikat Halal', 'width' => 22],
         ];
 
         $sampleRows = [
@@ -1968,6 +1969,7 @@ class AdminController extends Controller
                 'Wonogiri',
                 'Giriwono',
                 'Jl. Ahmad Yani No. 12',
+                'Makanan & Minuman',
                 '1234567890123',
                 'P-IRT 2063312010123-26',
                 'ID3311000012345',

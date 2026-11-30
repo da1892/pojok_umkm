@@ -102,7 +102,9 @@ class ComprehensiveSystemTest extends TestCase
 
             $csvResponse = $this->actingAs($this->admin)->get('/admin/users/unduh-template?format=csv');
             $csvResponse->assertStatus(200);
-            $this->assertStringContainsString('Nama Usaha', $csvResponse->streamedContent());
+            $this->assertStringContainsString('nama_usaha', $csvResponse->streamedContent());
+            $this->assertStringContainsString('kategori_produk', $csvResponse->streamedContent());
+            $this->assertStringContainsString('P-IRT', $csvResponse->streamedContent());
         }
     }
 }
