@@ -1821,8 +1821,7 @@ class AdminController extends Controller
 
                 fputcsv($handle, [
                     'nama_pemilik', 'email', 'password', 'gender', 'nama_usaha', 'no_whatsapp',
-                    'kecamatan', 'desa', 'alamat', 'kategori_produk', 'nama_produk', 'deskripsi_produk',
-                    'nib', 'pirt', 'halal'
+                    'kecamatan', 'desa', 'alamat', 'nib', 'pirt', 'halal'
                 ], ';', '"', "\\");
 
                 fclose($handle);
@@ -1946,9 +1945,6 @@ class AdminController extends Controller
             ['col' => 'kecamatan', 'width' => 18],
             ['col' => 'desa', 'width' => 18],
             ['col' => 'alamat', 'width' => 32],
-            ['col' => 'kategori_produk', 'width' => 24],
-            ['col' => 'nama_produk', 'width' => 28],
-            ['col' => 'deskripsi_produk', 'width' => 36],
             ['col' => 'nib', 'width' => 18],
             ['col' => 'pirt', 'width' => 24],
             ['col' => 'halal', 'width' => 20],

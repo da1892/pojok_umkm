@@ -560,7 +560,7 @@
                 <ol class="list-decimal list-inside space-y-1 text-emerald-800 leading-relaxed text-[11px]">
                     <li>Unduh template resmi terlebih dahulu agar format kolom sesuai.</li>
                     <li>Kolom <strong>nama_usaha</strong> wajib diisi. Kolom <strong>email</strong> dan <strong>password</strong> boleh dikosongkan (sistem otomatis membuatkannya).</li>
-                    <li>Bila kolom produk diisi pada baris yang sama, produk pertamanya otomatis langsung dibuat dan tayang di katalog publik.</li>
+                    <li>Fokus template ini khusus untuk pendaftaran akun & profil toko UMKM. Kolom produk telah disederhanakan agar pengisian lebih cepat.</li>
                     <li>Sistem secara otomatis mendeteksi jika data (nama usaha / email) sudah pernah terdaftar untuk mencegah duplikasi data.</li>
                 </ol>
                 <div class="pt-1">
