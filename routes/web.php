@@ -142,3 +142,16 @@ Route::middleware(['auth'])->group(function () {
     // User Consultations History
     Route::get('/toko/konsultasi', [StoreController::class, 'consultations'])->name('toko.consultations');
 });
+
+// Fail-safe Route untuk melayani file Storage di hosting jika symlink belum aktif / tidak didukung cPanel
+Route::get('/storage/{path}', function ($path) {
+    $cleanPath = str_replace(['..', '\\'], ['', '/'], $path);
+    $fullPath = storage_path('app/public/' . $cleanPath);
+
+    if (file_exists($fullPath) && is_file($fullPath)) {
+        return response()->file($fullPath, [
+            'Cache-Control' => 'public, max-age=604800, immutable',
+        ]);
+    }
+    abort(404);
+})->where('path', '.*');
