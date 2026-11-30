@@ -1819,9 +1819,16 @@ class AdminController extends Controller
                 $handle = fopen('php://output', 'w');
                 fwrite($handle, "\xEF\xBB\xBF");
 
+                // Baris 1: Header dengan nama kolom yang jelas dan baku
                 fputcsv($handle, [
-                    'nama_pemilik', 'email', 'password', 'gender', 'nama_usaha', 'no_whatsapp',
-                    'kecamatan', 'desa', 'alamat', 'nib', 'pirt', 'halal'
+                    'Nama Pemilik', 'Email', 'Password', 'Jenis Kelamin', 'Nama Usaha', 'No WhatsApp',
+                    'Kecamatan', 'Desa', 'Alamat', 'Nomor NIB', 'Izin PIRT', 'Sertifikat Halal'
+                ], ';', '"', "\\");
+
+                // Baris 2: Contoh data pengisian yang jelas
+                fputcsv($handle, [
+                    'Budi Santoso', 'budi.santoso@example.com', 'password123', 'L', 'Mete Berkah Wonogiri', '081234567890',
+                    'Wonogiri', 'Giriwono', 'Jl. Ahmad Yani No. 12', '1234567890123', 'P-IRT 2063312010123-26', 'ID3311000012345'
                 ], ';', '"', "\\");
 
                 fclose($handle);
@@ -1936,21 +1943,36 @@ class AdminController extends Controller
 </styleSheet>');
 
         $headers = [
-            ['col' => 'nama_pemilik', 'width' => 22],
-            ['col' => 'email', 'width' => 28],
-            ['col' => 'password', 'width' => 18],
-            ['col' => 'gender', 'width' => 10],
-            ['col' => 'nama_usaha', 'width' => 28],
-            ['col' => 'no_whatsapp', 'width' => 18],
-            ['col' => 'kecamatan', 'width' => 18],
-            ['col' => 'desa', 'width' => 18],
-            ['col' => 'alamat', 'width' => 32],
-            ['col' => 'nib', 'width' => 18],
-            ['col' => 'pirt', 'width' => 24],
-            ['col' => 'halal', 'width' => 20],
+            ['col' => 'Nama Pemilik', 'width' => 24],
+            ['col' => 'Email', 'width' => 28],
+            ['col' => 'Password', 'width' => 18],
+            ['col' => 'Jenis Kelamin', 'width' => 16],
+            ['col' => 'Nama Usaha', 'width' => 30],
+            ['col' => 'No WhatsApp', 'width' => 20],
+            ['col' => 'Kecamatan', 'width' => 20],
+            ['col' => 'Desa', 'width' => 20],
+            ['col' => 'Alamat', 'width' => 36],
+            ['col' => 'Nomor NIB', 'width' => 22],
+            ['col' => 'Izin PIRT', 'width' => 26],
+            ['col' => 'Sertifikat Halal', 'width' => 24],
         ];
 
-        $sampleRows = [];
+        $sampleRows = [
+            [
+                'Budi Santoso',
+                'budi.santoso@example.com',
+                'password123',
+                'L',
+                'Mete Berkah Wonogiri',
+                '081234567890',
+                'Wonogiri',
+                'Giriwono',
+                'Jl. Ahmad Yani No. 12',
+                '1234567890123',
+                'P-IRT 2063312010123-26',
+                'ID3311000012345',
+            ]
+        ];
 
         $numCols = count($headers);
         $lastColLetter = '';
@@ -2051,17 +2073,29 @@ class AdminController extends Controller
         $rawHeaders = array_shift($rows);
         $headerMap = [];
         foreach ($rawHeaders as $idx => $headerText) {
-            $clean = strtolower(trim($headerText));
-            $clean = str_replace([' ', '-', '.'], '_', $clean);
+            $clean = strtolower(trim((string)$headerText));
+            $clean = str_replace([' ', '-', '.', '(', ')', '/', '\\'], '_', $clean);
             $clean = preg_replace('/[^a-z0-9_]/', '', $clean);
+            $clean = preg_replace('/_+/', '_', $clean);
+            $clean = trim($clean, '_');
             $headerMap[$clean] = $idx;
         }
 
         $getCol = function($row, array $possibleNames) use ($headerMap) {
+            // 1. Pencocokan langsung (exact key)
             foreach ($possibleNames as $name) {
                 if (isset($headerMap[$name]) && isset($row[$headerMap[$name]])) {
-                    $val = trim($row[$headerMap[$name]]);
+                    $val = trim((string)$row[$headerMap[$name]]);
                     if ($val !== '') return $val;
+                }
+            }
+            // 2. Pencocokan bagian kata (substring fallback)
+            foreach ($possibleNames as $name) {
+                foreach ($headerMap as $hKey => $idx) {
+                    if ((str_contains($hKey, $name) || str_contains($name, $hKey)) && isset($row[$idx])) {
+                        $val = trim((string)$row[$idx]);
+                        if ($val !== '') return $val;
+                    }
                 }
             }
             return null;
@@ -2077,28 +2111,37 @@ class AdminController extends Controller
         try {
             foreach ($rows as $rowIndex => $row) {
                 // Lewati baris kosong
-                if (empty(array_filter($row, fn($c) => trim($c) !== ''))) {
+                if (empty(array_filter($row, fn($c) => trim((string)$c) !== ''))) {
                     continue;
                 }
 
-                $namaUsaha = trim($getCol($row, ['nama_usaha', 'nama_toko', 'business_name', 'usaha', 'toko']) ?? '');
+                $namaUsaha = trim($getCol($row, ['nama_usaha', 'nama_toko', 'nama_umkm', 'usaha', 'toko', 'business_name']) ?? '');
                 if (empty($namaUsaha)) {
                     $skippedCount++;
                     continue;
                 }
 
-                $namaPemilik = trim($getCol($row, ['nama_pemilik', 'owner_name', 'nama', 'pemilik']) ?? '') ?: $namaUsaha;
-                $emailRaw = trim($getCol($row, ['email', 'surel', 'e_mail']) ?? '');
+                $namaPemilik = trim($getCol($row, ['nama_pemilik', 'nama_lengkap', 'pemilik', 'nama', 'owner_name', 'owner']) ?? '') ?: $namaUsaha;
+                $emailRaw = trim($getCol($row, ['email', 'surel', 'e_mail', 'alamat_email']) ?? '');
                 $email = !empty($emailRaw) ? strtolower($emailRaw) : null;
-                $password = $getCol($row, ['password', 'sandi', 'kata_sandi']) ?: 'PojokUmkm2026!';
-                $gender = $getCol($row, ['gender', 'jenis_kelamin', 'jk']);
-                $phone = $getCol($row, ['no_whatsapp', 'whatsapp', 'phone', 'no_hp', 'telepon', 'nohp']) ?: '081234567890';
+                $password = $getCol($row, ['password', 'kata_sandi', 'sandi', 'pass']) ?: 'PojokUmkm2026!';
+                $gender = $getCol($row, ['jenis_kelamin', 'gender', 'jk', 'l_p']);
+                $phone = $getCol($row, ['no_whatsapp', 'nomor_whatsapp', 'whatsapp', 'no_wa', 'nomor_wa', 'phone', 'no_hp', 'nomor_hp', 'telepon', 'nohp']) ?: '081234567890';
                 $district = $getCol($row, ['kecamatan', 'district', 'kec']) ?: 'Wonogiri';
-                $village = $getCol($row, ['desa', 'village', 'kelurahan']) ?: '';
-                $address = $getCol($row, ['alamat', 'address', 'lokasi']) ?: 'Wonogiri, Jawa Tengah';
-                $nib = $getCol($row, ['nib', 'nomor_induk_berusaha']);
-                $pirt = $getCol($row, ['pirt', 'p_irt']);
-                $halal = $getCol($row, ['halal', 'sertifikat_halal', 'halal_cert']);
+                $village = $getCol($row, ['desa', 'kelurahan', 'desa_kelurahan', 'village']) ?: '';
+                $address = $getCol($row, ['alamat', 'alamat_lengkap', 'address', 'lokasi']) ?: 'Wonogiri, Jawa Tengah';
+                $nib = $getCol($row, ['nomor_nib', 'nib', 'no_nib', 'nomor_induk_berusaha']);
+                $pirt = $getCol($row, ['izin_pirt', 'pirt', 'p_irt', 'izin_p_irt', 'no_pirt', 'nomor_pirt']);
+                $halal = $getCol($row, ['sertifikat_halal', 'halal', 'no_halal', 'nomor_halal', 'halal_cert']);
+
+                // Abaikan jika baris merupakan data contoh bawaan dari template
+                $lowerNamaUsaha = strtolower($namaUsaha);
+                $isSampleRow = (str_contains($lowerNamaUsaha, 'berkah wonogiri') && ($email && str_contains($email, 'budi.santoso')))
+                    || str_starts_with($lowerNamaUsaha, 'contoh ')
+                    || str_starts_with($lowerNamaUsaha, '[contoh]');
+                if ($isSampleRow) {
+                    continue;
+                }
 
                 // Data Produk Opsional
                 $kategoriProduk = $getCol($row, ['kategori_produk', 'kategori', 'category']) ?: 'Makanan & Minuman';

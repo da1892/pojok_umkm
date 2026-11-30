@@ -66,12 +66,12 @@
         <table class="w-full min-w-[760px] text-left text-sm border-collapse">
             <thead class="bg-slate-50/90 border-b border-slate-200/90 text-slate-600 font-bold text-[11px] uppercase tracking-wider">
                 <tr>
-                    <th class="px-3.5 py-3 sm:px-4 sm:py-3.5">Nama UMKM</th>
-                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">No HP / WhatsApp</th>
-                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">Pemilik</th>
-                    <th class="px-2.5 py-3 sm:px-3 sm:py-3.5 text-center whitespace-nowrap">Gender</th>
+                    <th class="px-3.5 py-3 sm:px-4 sm:py-3.5">Nama Usaha / Toko UMKM</th>
+                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">No. WhatsApp</th>
+                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">Nama Pemilik</th>
+                    <th class="px-2.5 py-3 sm:px-3 sm:py-3.5 text-center whitespace-nowrap">Jenis Kelamin</th>
                     <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">Wilayah (Kecamatan & Desa)</th>
-                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">Status</th>
+                    <th class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">Status Verifikasi</th>
                     <th class="px-3 py-3 sm:px-4 sm:py-3.5 text-center whitespace-nowrap sticky right-0 bg-slate-50/95 backdrop-blur-xs z-10 border-l border-slate-200/80 shadow-[-4px_0_6px_-2px_rgba(0,0,0,0.04)]">Aksi</th>
                 </tr>
             </thead>
@@ -81,10 +81,30 @@
                     $rowBgClass = $loop->even ? 'bg-slate-100' : 'bg-white';
                 @endphp
                 <tr class="umkm-row {{ $rowBgClass }} hover:bg-slate-200/45 transition-colors group">
-                    <td class="px-3.5 py-3 sm:px-4 sm:py-3.5 font-bold text-[#800000] text-sm sm:text-base">
-                        <a href="{{ route('admin.umkm.show', $umkm->id) }}" class="hover:underline line-clamp-2 block" title="{{ $umkm->business_name }}">
+                    <td class="px-3.5 py-3 sm:px-4 sm:py-3.5">
+                        <a href="{{ route('admin.umkm.show', $umkm->id) }}" class="font-bold text-[#800000] text-sm sm:text-base hover:underline line-clamp-2 block" title="{{ $umkm->business_name }}">
                             {{ $umkm->business_name }}
                         </a>
+                        <div class="mt-1 flex flex-wrap items-center gap-1">
+                            @if($umkm->nib)
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-slate-100 text-slate-600 border border-slate-200/80" title="Nomor Induk Berusaha">
+                                <span>NIB:</span>
+                                <span>{{ $umkm->nib }}</span>
+                            </span>
+                            @endif
+                            @if($umkm->pirt)
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-amber-50 text-amber-700 border border-amber-200/80" title="Izin P-IRT">
+                                <span>P-IRT:</span>
+                                <span>{{ $umkm->pirt }}</span>
+                            </span>
+                            @endif
+                            @if($umkm->halal)
+                            <span class="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/80" title="Sertifikat Halal">
+                                <span>Halal:</span>
+                                <span>{{ $umkm->halal }}</span>
+                            </span>
+                            @endif
+                        </div>
                     </td>
                     <td class="px-3 py-3 sm:px-3.5 sm:py-3.5 whitespace-nowrap">
                         <a href="https://wa.me/{{ preg_replace('/^0/', '62', preg_replace('/[^0-9]/', '', $umkm->phone)) }}" target="_blank" class="inline-flex items-center text-xs sm:text-sm text-slate-600 hover:text-emerald-700 font-medium transition-colors" title="Hubungi via WhatsApp">
