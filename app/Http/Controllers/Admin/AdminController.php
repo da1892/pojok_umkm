@@ -1837,13 +1837,14 @@ class AdminController extends Controller
             return response()->stream($callback, 200, $headers);
         }
 
-        // Default & Rekomendasi: File Excel .xlsx asli dengan layout rapi dan kolom terpisah
-        if (!file_exists($templatePath)) {
-            $this->generateXlsxTemplateFile($templatePath);
-        }
+        // Selalu generate file template XLSX terbaru agar selalu sinkron dengan format kolom terkini
+        $this->generateXlsxTemplateFile($templatePath);
 
         return response()->download($templatePath, 'template_import_umkm_wonogiri.xlsx', [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+            'Pragma' => 'no-cache',
+            'Cache-Control' => 'no-store, no-cache, must-revalidate, post-check=0, pre-check=0',
+            'Expires' => '0',
         ]);
     }
 
