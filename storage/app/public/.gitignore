@@ -1,2 +1,8 @@
 *
 !.gitignore
+!products/
+!products/**
+!umkm/
+!umkm/**
+!umkm_profiles/
+!umkm_profiles/**
