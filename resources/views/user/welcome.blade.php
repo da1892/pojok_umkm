@@ -192,11 +192,12 @@
         <!-- Produk Unggulan -->
         @php
             if (!isset($featuredProducts)) {
-                // Ambil semua produk yang diaktifkan sebagai Unggulan oleh Admin (tanpa batasan limit)
+                // Ambil produk yang diaktifkan sebagai Unggulan oleh Admin (dibatasi 10 produk)
                 $featuredProducts = \App\Models\User\Product::with('umkmProfile')
                     ->where('status', 'verified')
                     ->where('is_featured', true)
                     ->latest('updated_at')
+                    ->take(10)
                     ->get();
             }
         @endphp
@@ -224,10 +225,10 @@
                 </a>
             </div>
 
-            <!-- Product Cards Grid: Tampilan & Ukuran Card Identik dengan Berita & Kegiatan (5 Kolom) -->
+            <!-- Product Cards Grid: Tampilan & Ukuran Card Identik dengan Berita & Kegiatan (5 Kolom x 2 Baris = Maks. 10 Produk) -->
             @if($featuredProducts->count() > 0)
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
-                @foreach ($featuredProducts as $product)
+                @foreach ($featuredProducts->take(10) as $product)
                 <div class="bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg border border-slate-200/90 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                     <a href="{{ route('katalog.show', $product->id) }}" class="block flex-1">
                         <!-- Thumbnail Image Container (Sama persis ukuran Berita: h-28 sm:h-32) -->

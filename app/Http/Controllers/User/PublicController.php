@@ -19,11 +19,12 @@ class PublicController extends Controller
                 ->take(12)
                 ->get();
 
-            // Ambil semua produk yang diaktifkan sebagai Unggulan oleh Admin (tanpa batasan limit)
+            // Ambil produk yang diaktifkan sebagai Unggulan oleh Admin (dibatasi 10 produk teratas)
             $featuredProducts = \App\Models\User\Product::with('umkmProfile')
                 ->where('status', 'verified')
                 ->where('is_featured', true)
                 ->latest('updated_at')
+                ->take(10)
                 ->get();
 
             // 1. Data Agregat Pokok (dikonsolidasikan dalam 1 query SQL ke umkm_profiles)
