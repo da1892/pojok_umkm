@@ -123,7 +123,7 @@
                             {{-- Baris Badge Status & Legalitas --}}
                             <div class="flex flex-wrap items-center gap-2 mb-2">
                                 @if($umkm->status == 'verified')
-                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 backdrop-blur-md shadow-xs">
+                                    <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-white border border-emerald-400/40 backdrop-blur-md shadow-xs">
                                         <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                         Disetujui Dinas KUKM
                                     </span>
@@ -236,7 +236,7 @@
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                     </div>
                     <div>
-                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Menunggu Kurasi</span>
+                        <span class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider">Menunggu Verifikasi</span>
                         <span class="text-xl font-black text-amber-700">{{ $products->where('status', 'pending')->count() }} <span class="text-xs font-semibold text-slate-500">antrean</span></span>
                     </div>
                 </div>

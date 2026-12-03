@@ -23,6 +23,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role',
+        'is_admin',
     ];
 
     /**
@@ -45,7 +46,44 @@ class User extends Authenticatable
         return [
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
+            'is_admin' => 'boolean',
         ];
+    }
+
+    public const PRIMARY_ADMIN_EMAIL = 'admin@pojokumkm.com';
+
+    /**
+     * Mengecek apakah akun ini memiliki hak akses Administrator (baik role utama admin maupun multi-role).
+     */
+    public function isAdmin(): bool
+    {
+        return $this->role === 'admin' || (bool) ($this->attributes['is_admin'] ?? false);
+    }
+
+    /**
+     * Mengecek apakah akun ini adalah administrator utama bawaan sistem (admin@pojokumkm.com).
+     */
+    public function isPrimaryAdmin(): bool
+    {
+        return strtolower(trim((string) $this->email)) === self::PRIMARY_ADMIN_EMAIL;
+    }
+
+    /**
+     * Administrator utama tidak menggunakan portal/pendaftaran toko UMKM.
+     */
+    public function canAccessUmkmPortal(): bool
+    {
+        return !$this->isPrimaryAdmin();
+    }
+
+    /**
+     * Mengecek apakah akun ini memiliki profil toko UMKM terdaftar.
+     */
+    public function hasUmkmStore(): bool
+    {
+        return $this->relationLoaded('umkmProfile')
+            ? $this->umkmProfile !== null
+            : $this->umkmProfile()->exists();
     }
 
     public function umkmProfile()

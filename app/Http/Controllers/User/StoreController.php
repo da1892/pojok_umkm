@@ -3,13 +3,29 @@
 namespace App\Http\Controllers\User;
 
 use App\Http\Controllers\Controller;
+use Closure;
 use Illuminate\Http\Request;
 use App\Models\User\UmkmProfile;
 use App\Models\User\Product;
+use Illuminate\Routing\Controllers\HasMiddleware;
 use Illuminate\Support\Facades\Storage;
 
-class StoreController extends Controller
+class StoreController extends Controller implements HasMiddleware
 {
+    public static function middleware(): array
+    {
+        return [
+            function (Request $request, Closure $next) {
+                if (auth()->check() && auth()->user()->isPrimaryAdmin()) {
+                    return redirect()->route('dashboard')
+                        ->with('warning', 'Akun administrator utama tidak digunakan untuk pendaftaran maupun pengelolaan toko UMKM.');
+                }
+
+                return $next($request);
+            },
+        ];
+    }
+
     public function index()
     {
         $user = auth()->user();
@@ -140,7 +156,18 @@ class StoreController extends Controller
             'status' => 'pending'
         ]);
 
-        auth()->user()->update(['role' => 'umkm']);
+        $user = auth()->user();
+        $userUpdates = ['role' => 'umkm'];
+        if ($user->isAdmin()) {
+            if (\Illuminate\Support\Facades\Schema::hasColumn('users', 'is_admin')) {
+                $userUpdates['is_admin'] = true;
+            } else {
+                $userUpdates = [];
+            }
+        }
+        if (!empty($userUpdates)) {
+            $user->update($userUpdates);
+        }
 
         return redirect()->route('toko.index')->with('success', 'Pendaftaran UMKM berhasil dikirim! Menunggu verifikasi dari Admin.');
     }
@@ -300,6 +327,33 @@ class StoreController extends Controller
         return redirect()->route('toko.index')->with('success', $successMsg);
     }
 
+    private function deleteUmkmAndMedia(UmkmProfile $umkm): string
+    {
+        $businessName = $umkm->business_name;
+
+        if ($umkm->image_path && Storage::disk('public')->exists($umkm->image_path)) {
+            Storage::disk('public')->delete($umkm->image_path);
+        }
+
+        foreach ($umkm->products as $product) {
+            if ($product->image_path && Storage::disk('public')->exists($product->image_path)) {
+                Storage::disk('public')->delete($product->image_path);
+            }
+            if (!empty($product->images) && is_array($product->images)) {
+                foreach ($product->images as $img) {
+                    if ($img && Storage::disk('public')->exists($img)) {
+                        Storage::disk('public')->delete($img);
+                    }
+                }
+            }
+            $product->delete();
+        }
+
+        $umkm->delete();
+
+        return $businessName;
+    }
+
     public function destroyStore(Request $request)
     {
         $user = auth()->user();
@@ -309,29 +363,11 @@ class StoreController extends Controller
             return redirect()->route('toko.index');
         }
 
-        $businessName = $umkm->business_name;
+        $businessName = $this->deleteUmkmAndMedia($umkm);
 
-        // Bersihkan storage foto toko
-        if ($umkm->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($umkm->image_path)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($umkm->image_path);
+        if ($user->isAdmin()) {
+            $user->update(['role' => 'admin']);
         }
-
-        // Bersihkan foto produk dan produk terkait
-        foreach ($umkm->products as $product) {
-            if ($product->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image_path);
-            }
-            if (!empty($product->images) && is_array($product->images)) {
-                foreach ($product->images as $img) {
-                    if (\Illuminate\Support\Facades\Storage::disk('public')->exists($img)) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($img);
-                    }
-                }
-            }
-            $product->delete();
-        }
-
-        $umkm->delete();
 
         return redirect()->route('toko.index')->with('warning', "Akun UMKM '{$businessName}' beserta seluruh katalog produknya telah berhasil dihapus dari sistem Pojok UMKM.");
     }
@@ -342,25 +378,13 @@ class StoreController extends Controller
         $umkm = $user->umkmProfile;
 
         if ($umkm) {
-            if ($umkm->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($umkm->image_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($umkm->image_path);
-            }
+            $this->deleteUmkmAndMedia($umkm);
+        }
 
-            foreach ($umkm->products as $product) {
-                if ($product->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_path)) {
-                    \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image_path);
-                }
-                if (!empty($product->images) && is_array($product->images)) {
-                    foreach ($product->images as $img) {
-                        if (\Illuminate\Support\Facades\Storage::disk('public')->exists($img)) {
-                            \Illuminate\Support\Facades\Storage::disk('public')->delete($img);
-                        }
-                    }
-                }
-                $product->delete();
-            }
-
-            $umkm->delete();
+        // Jika akun ini juga Administrator, jangan hapus login Administratornya.
+        if ($user->isAdmin()) {
+            $user->update(['role' => 'admin']);
+            return redirect()->route('dashboard')->with('warning', 'Data UMKM berhasil dihapus. Akun Administrator Anda tetap aktif.');
         }
 
         \Illuminate\Support\Facades\Auth::logout();

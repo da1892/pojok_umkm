@@ -28,7 +28,7 @@ class AppServiceProvider extends ServiceProvider
         date_default_timezone_set('Asia/Jakarta');
 
         Gate::define('admin', function ($user) {
-            return $user->role === 'admin';
+            return method_exists($user, 'isAdmin') ? $user->isAdmin() : ($user->role === 'admin');
         });
 
         // Tampilan pagination default konsisten di seluruh aplikasi (Admin & User)

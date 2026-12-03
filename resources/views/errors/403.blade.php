@@ -32,14 +32,14 @@
                 <p class="text-slate-500 font-medium">Akun yang sedang aktif saat ini:</p>
                 <p class="font-bold text-slate-900 truncate">&bull; {{ auth()->user()->name }} ({{ auth()->user()->email }})</p>
                 <p class="text-slate-600 font-semibold">
-                    &bull; Peran Akun: <span class="uppercase px-2 py-0.5 rounded-md text-[10px] font-black {{ auth()->user()->role === 'admin' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ auth()->user()->role }}</span>
+                    &bull; Peran Akun: <span class="uppercase px-2 py-0.5 rounded-md text-[10px] font-black {{ auth()->user()->isAdmin() ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800' }}">{{ auth()->user()->isAdmin() ? 'admin' : auth()->user()->role }}</span>
                 </p>
             </div>
         @endauth
 
         <div class="mt-6 flex flex-col gap-2.5">
             @auth
-                @if(auth()->user()->role === 'umkm')
+                @if(auth()->user()->canAccessUmkmPortal() && auth()->user()->hasUmkmStore())
                     <a href="{{ route('toko.index') }}" class="w-full py-3 px-4 rounded-xl bg-gradient-to-r from-[#800000] to-[#991b1b] hover:from-[#660000] hover:to-[#800000] text-white font-bold text-xs sm:text-sm shadow-xs transition-all">
                         Kembali ke Dashboard Toko UMKM
                     </a>

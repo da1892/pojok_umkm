@@ -63,63 +63,64 @@
     <!-- Navigation -->
     <nav class="fixed w-full z-50 bg-white text-slate-800 shadow-sm transition-all duration-300 border-b border-slate-100" id="navbar">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between h-20 gap-4 xl:gap-6">
+            <div class="flex items-center justify-between h-20 gap-2 xl:gap-3">
                 <!-- Brand / Logo (Left) -->
                 <div class="flex items-center shrink-0">
-                    <a href="/" class="flex items-center gap-2.5 sm:gap-3 group shrink-0">
+                    <a href="/" class="flex items-center gap-2.5 group shrink-0">
                         <img src="{{ asset('img/kukm_wonogiri.png') }}" class="w-9 h-9 sm:w-10 sm:h-10 object-contain group-hover:scale-105 transition-transform" alt="Logo Wonogiri">
                         <div class="flex flex-col text-left">
-                            <span class="text-lg sm:text-xl font-black text-[#991b1b] leading-tight tracking-tight">Pojok UMKM</span>
-                            <span class="text-[10px] sm:text-xs text-slate-500 font-medium">Kabupaten Wonogiri</span>
+                            <span class="text-lg sm:text-xl font-black text-[#991b1b] leading-tight tracking-tight whitespace-nowrap">Pojok UMKM</span>
+                            <span class="text-[10px] sm:text-xs text-slate-500 font-medium whitespace-nowrap">Kabupaten Wonogiri</span>
                         </div>
                     </a>
                 </div>
 
                 <!-- Navigation Links (Center Desktop - Balanced & Harmonious) -->
-                <div class="hidden lg:flex items-center justify-center shrink-0">
-                    <div class="flex items-center gap-1 xl:gap-2">
-                        <a href="/" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('/') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                <div class="hidden lg:flex items-center justify-center min-w-0">
+                    <div class="flex items-center gap-0.5 xl:gap-1">
+                        <a href="/" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('/') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Beranda
                         </a>
-                        <a href="/katalog" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('katalog*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                        <a href="/katalog" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('katalog*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Produk
                         </a>
-                        <a href="/direktori" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('direktori*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                        <a href="/direktori" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('direktori*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Direktori UMKM
                         </a>
-                        <a href="/panduan" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('panduan*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                        <a href="/panduan" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('panduan*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Info & Panduan
                         </a>
-                        <a href="/konsultasi" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('konsultasi*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                        <a href="/konsultasi" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('konsultasi*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Konsultasi
                         </a>
-                        <a href="/informasi" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm transition-all duration-200 {{ request()->is('informasi*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
+                        <a href="/informasi" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('informasi*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Informasi
                         </a>
-                        <a href="{{ request()->is('/') ? '#statistik-agregat' : '/#statistik-agregat' }}" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200">
+                        <a href="{{ request()->is('/') ? '#statistik-agregat' : '/#statistik-agregat' }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200">
                             Statistik
                         </a>
-                        <a href="#kontak" onclick="event.preventDefault(); document.getElementById('kontak')?.scrollIntoView({behavior: 'smooth'}); history.pushState(null, null, '#kontak');" class="px-2.5 xl:px-3.5 py-1.5 rounded-xl text-xs xl:text-sm font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200 cursor-pointer">
+                        <a href="#kontak" onclick="event.preventDefault(); document.getElementById('kontak')?.scrollIntoView({behavior: 'smooth'}); history.pushState(null, null, '#kontak');" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200 cursor-pointer">
                             Kontak
                         </a>
                     </div>
                 </div>
 
                 <!-- Auth Action Button & Mobile Toggle (Right) -->
-                <div class="flex items-center justify-end shrink-0 space-x-3">
-                    <div class="hidden sm:flex items-center space-x-3">
+                <div class="flex items-center justify-end shrink-0 space-x-2">
+                    <div class="hidden sm:flex items-center space-x-1.5 xl:space-x-2">
                         @auth
-                            @if(auth()->user()->role === 'admin')
-                                <a href="{{ route('dashboard') }}" class="text-sm font-semibold text-slate-700 hover:text-[#991b1b] px-3 py-2 transition-colors">Dashboard Admin</a>
-                            @else
-                                <a href="{{ route('toko.index') }}" class="text-sm font-semibold text-slate-700 hover:text-[#991b1b] px-3 py-2 transition-colors">UMKM</a>
+                            @if(auth()->user()->canAccessUmkmPortal())
+                                <a href="{{ route('toko.index') }}" class="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-300 hover:border-slate-400 px-2.5 xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm font-semibold transition-colors whitespace-nowrap">UMKM</a>
+                            @endif
+                            @if(auth()->user()->isAdmin())
+                                <a href="{{ route('dashboard') }}" class="bg-slate-50 hover:bg-slate-100 text-slate-700 hover:text-slate-900 border border-slate-300 hover:border-slate-400 px-2.5 xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm font-semibold transition-colors whitespace-nowrap">Dashboard Admin</a>
                             @endif
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf
-                                <button type="submit" class="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-sm font-semibold transition-colors">Keluar</button>
+                                <button type="submit" class="bg-red-50 hover:bg-red-100 text-red-700 hover:text-red-800 border border-red-400 hover:border-red-500 px-3 xl:px-3.5 py-1.5 rounded-xl text-[13px] xl:text-sm font-semibold transition-colors whitespace-nowrap">Keluar</button>
                             </form>
                         @else
-                            <a href="{{ route('login') }}" class="bg-[#991b1b] hover:bg-[#800000] text-white px-6 py-2 rounded-xl text-sm font-semibold shadow-xs hover:shadow transition-all hover:-translate-y-0.5">
+                            <a href="{{ route('login') }}" class="bg-[#991b1b] hover:bg-[#800000] text-white px-5 sm:px-6 py-2 rounded-xl text-[13px] xl:text-sm font-semibold shadow-xs hover:shadow transition-all hover:-translate-y-0.5 whitespace-nowrap">
                                 Login
                             </a>
                         @endauth
@@ -177,21 +178,22 @@
                 </a>
                 @auth
                 <div class="pt-3 border-t border-slate-100 flex flex-col gap-1.5">
-                    @if(auth()->user()->role === 'admin')
-                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
-                            <span>Dashboard Admin</span>
+                    @if(auth()->user()->canAccessUmkmPortal())
+                        <a href="{{ route('toko.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                            <span>{{ auth()->user()->hasUmkmStore() ? 'Kelola Toko UMKM' : 'UMKM' }}</span>
                         </a>
-                    @else
-                        <a href="{{ route('toko.index') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50">
-                            <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                            <span>Kelola Toko UMKM</span>
+                    @endif
+                    @if(auth()->user()->isAdmin())
+                        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 bg-slate-50 border border-slate-200 hover:bg-slate-100 transition-colors">
+                            <svg class="w-4 h-4 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>
+                            <span>Dashboard Admin</span>
                         </a>
                     @endif
                     <form method="POST" action="{{ route('logout') }}">
                         @csrf
-                        <button type="submit" class="w-full flex items-center gap-3 text-left px-3.5 py-2 rounded-xl text-xs text-red-600 font-bold hover:bg-red-50 transition-colors">
-                            <svg class="w-4 h-4 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+                        <button type="submit" class="w-full flex items-center gap-3 text-left px-3.5 py-2.5 rounded-xl text-xs text-red-700 font-bold bg-red-50/70 border border-red-300 hover:bg-red-100 transition-colors">
+                            <svg class="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
                             <span>Keluar</span>
                         </button>
                     </form>

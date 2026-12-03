@@ -99,6 +99,9 @@ Route::middleware(['auth'])->group(function () {
         Route::get('/admin/users/unduh-template', [AdminController::class, 'downloadExcelTemplate'])->name('admin.users.template');
         Route::post('/admin/users/import-excel', [AdminController::class, 'importExcel'])->name('admin.users.import');
         Route::post('/admin/users/tambah-admin', [AdminController::class, 'storeAdminUser'])->name('admin.users.admin.store');
+        Route::get('/admin/users/cek-email-admin', [AdminController::class, 'checkAdminEmail'])->name('admin.users.check_admin_email');
+        Route::post('/admin/users/{user_id}/jadikan-admin', [AdminController::class, 'promoteToAdmin'])->name('admin.users.promote_admin');
+        Route::post('/admin/users/{user_id}/cabut-admin', [AdminController::class, 'revokeAdmin'])->name('admin.users.revoke_admin');
 
         // Redirect kompatibilitas lama
         Route::get('/admin/binaan', function() {

@@ -30,7 +30,7 @@
                             <div>
                                 <div class="flex flex-wrap items-center gap-2 mb-2">
                                     @if($umkm->status == 'verified')
-                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 backdrop-blur-md shadow-xs">
+                                        <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-500/20 text-white border border-emerald-400/40 backdrop-blur-md shadow-xs">
                                             <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
                                             Disetujui Dinas KUKM
                                         </span>

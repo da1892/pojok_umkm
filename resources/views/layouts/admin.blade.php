@@ -213,7 +213,9 @@
                     </div>
                     <div class="overflow-hidden flex-1">
                         <p class="text-sm font-semibold truncate">{{ auth()->user()->name ?? 'Admin Wonogiri' }}</p>
-                        <p class="text-[10px] text-white/60 truncate">Admin</p>
+                        <p class="text-[10px] text-white/60 truncate">
+                            {{ auth()->check() && auth()->user()->hasUmkmStore() ? 'Admin & UMKM' : 'Admin' }}
+                        </p>
                     </div>
                     <form method="POST" action="{{ route('logout') }}" class="shrink-0">
                         @csrf
@@ -249,6 +251,12 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
+                    @if(auth()->check() && auth()->user()->canAccessUmkmPortal() && auth()->user()->hasUmkmStore())
+                        <a href="{{ route('toko.index') }}" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-emerald-800 hover:text-emerald-950 bg-emerald-50 hover:bg-emerald-100 rounded-xl transition-colors border border-emerald-200">
+                            <svg class="w-3.5 h-3.5 text-emerald-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path></svg>
+                            Lihat UMKM Saya
+                        </a>
+                    @endif
                     <a href="{{ url('/') }}" target="_blank" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold text-slate-600 hover:text-[#800000] bg-slate-100 hover:bg-red-50 rounded-xl transition-colors border border-slate-200/80">
                         <svg class="w-3.5 h-3.5 text-slate-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                         Lihat Situs Publik
@@ -263,12 +271,14 @@
                     </button>
                     <div class="h-6 w-px bg-slate-200"></div>
                     <div class="flex items-center gap-2.5 pl-1">
-                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#800000] to-red-600 text-white font-bold text-xs flex items-center justify-center shadow-sm">
-                            AW
+                        <div class="w-8 h-8 rounded-xl bg-gradient-to-tr from-[#800000] to-red-600 text-white font-bold text-xs flex items-center justify-center shadow-sm uppercase">
+                            {{ strtoupper(substr(auth()->user()->name ?? 'AW', 0, 2)) }}
                         </div>
                         <div class="hidden md:block text-left">
-                            <p class="text-xs font-bold text-slate-800 leading-tight">Admin Wonogiri</p>
-                            <p class="text-[10px] text-slate-400">Super Admin</p>
+                            <p class="text-xs font-bold text-slate-800 leading-tight">{{ auth()->user()->name ?? 'Admin Wonogiri' }}</p>
+                            <p class="text-[10px] text-slate-400">
+                                {{ auth()->check() && auth()->user()->hasUmkmStore() ? 'Admin & Pelaku UMKM' : 'Administrator' }}
+                            </p>
                         </div>
                     </div>
                 </div>

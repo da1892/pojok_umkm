@@ -32,6 +32,20 @@
     </div>
     @endif
 
+    @if($errors->any())
+    <div class="bg-red-50 border border-red-200 text-red-800 rounded-2xl p-4 text-sm flex items-start gap-3 shadow-xs">
+        <svg class="w-5 h-5 text-red-600 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <div class="flex-1 leading-relaxed">
+            <p class="font-bold">Gagal menyimpan perubahan:</p>
+            <ul class="list-disc list-inside mt-1 space-y-0.5 text-xs sm:text-sm font-medium">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+    @endif
+
     <!-- SUMMARY CARDS -->
     @if($currentRole === 'umkm')
     <!-- 3 Kartu Ringkasan Khusus Pelaku UMKM -->
@@ -88,8 +102,8 @@
                     </span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">
-                    {{ $currentRole === 'admin' 
-                        ? 'Kelola akun staf dinas yang memiliki akses pengelolaan sistem Pojok UMKM.' 
+                    {{ $currentRole === 'admin'
+                        ? 'Kelola akun staf dinas yang memiliki akses pengelolaan sistem Pojok UMKM.'
                         : 'Daftar resmi pelaku usaha mikro Wonogiri yang telah terdaftar di sistem.' }}
                 </p>
             </div>
@@ -237,16 +251,18 @@
                                 </button>
 
                                 @if($user->id !== auth()->id())
+                                @php $hasUserOrUmkmPair = $user->hasUmkmStore() || $user->role !== 'admin'; @endphp
                                 <button type="button" 
-                                        onclick="confirmDeleteUser('{{ $user->id }}', '{{ addslashes($user->name) }}')"
-                                        data-tooltip="Hapus Akun Administrator" 
-                                        title="Hapus Akun Administrator"
+                                        onclick="confirmDeleteUser('{{ $user->id }}', '{{ addslashes($user->name) }}', 'admin', {{ $hasUserOrUmkmPair ? 'true' : 'false' }})"
+                                        data-tooltip="{{ $hasUserOrUmkmPair ? 'Hapus Akses Admin (User/UMKM Tetap Aktif)' : 'Hapus Akun Admin Permanen' }}" 
+                                        title="{{ $hasUserOrUmkmPair ? 'Hapus Akses Admin (User/UMKM Tetap Aktif)' : 'Hapus Akun Admin Permanen' }}"
                                         class="w-8 h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
                                     <svg class="w-4 h-4 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                                 <form id="delete-user-form-{{ $user->id }}" action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="hidden">
                                     @csrf
                                     @method('DELETE')
+                                    <input type="hidden" name="delete_scope" value="admin">
                                 </form>
                                 @endif
                             </div>
@@ -264,6 +280,9 @@
                                         <span>{{ $user->name }}</span>
                                         @if($user->id === auth()->id())
                                         <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-700 shrink-0">(Anda)</span>
+                                        @endif
+                                        @if($user->isAdmin())
+                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-[#800000] border border-red-200 shrink-0">+ Admin</span>
                                         @endif
                                     </div>
                                     <p class="text-[11px] text-slate-500 font-medium break-all mt-0.5">{{ $user->email }}</p>
@@ -385,6 +404,19 @@
                                 </a>
                                 @endif
 
+                                @if(!$user->isAdmin())
+                                <button type="button"
+                                        onclick="confirmPromoteAdmin('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}')"
+                                        data-tooltip="Jadikan Admin"
+                                        title="Jadikan Admin"
+                                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
+                                    <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                                </button>
+                                <form id="promote-admin-form-{{ $user->id }}" action="{{ route('admin.users.promote_admin', $user->id) }}" method="POST" class="hidden">
+                                    @csrf
+                                </form>
+                                @endif
+
                                 <button type="button" 
                                         onclick="openResetPasswordModal('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}')" 
                                         data-tooltip="Ubah / Reset Kata Sandi" 
@@ -394,16 +426,18 @@
                                 </button>
 
                                 @if($user->id !== auth()->id())
+                                @php $hasAdminPair = $user->isAdmin(); @endphp
                                 <button type="button" 
-                                        onclick="confirmDeleteUser('{{ $user->id }}', '{{ addslashes($user->name) }}')"
-                                        data-tooltip="Hapus Akun Pengguna" 
-                                        title="Hapus Akun Pengguna"
+                                        onclick="confirmDeleteUser('{{ $user->id }}', '{{ addslashes($user->name) }}', 'umkm', {{ $hasAdminPair ? 'true' : 'false' }})"
+                                        data-tooltip="{{ $hasAdminPair ? 'Hapus Data UMKM (Akun Admin Tetap Aktif)' : 'Hapus Akun Pengguna' }}" 
+                                        title="{{ $hasAdminPair ? 'Hapus Data UMKM (Akun Admin Tetap Aktif)' : 'Hapus Akun Pengguna' }}"
                                         class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-red-50 text-red-600 hover:bg-red-600 hover:text-white border border-red-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
                                     <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
                                 </button>
                                 <form id="delete-user-form-{{ $user->id }}" action="{{ route('admin.users.destroy', $user->id) }}" method="POST" class="hidden">
                                     @csrf
                                     @method('DELETE')
+                                    <input type="hidden" name="delete_scope" value="umkm">
                                 </form>
                                 @endif
                             </div>
@@ -472,19 +506,19 @@
 </div>
 
 <!-- ==================================================== -->
-<!-- MODAL TAMBAH ADMINISTRATOR BARU -->
+<!-- MODAL TAMBAH ADMINISTRATOR BARU (MENDUKUNG MULTI-ROLE) -->
 <!-- ==================================================== -->
 @if($currentRole === 'admin')
 <div id="addAdminModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-md w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all">
-        <div class="p-6 border-b border-slate-100 flex items-center justify-between">
+    <div class="bg-white rounded-3xl max-w-lg w-full shadow-2xl border border-slate-200 overflow-hidden transform transition-all max-h-[90vh] flex flex-col">
+        <div class="p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-red-100 text-[#800000] flex items-center justify-center font-bold">
                     <svg class="w-5 h-5 text-[#800000]" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z"/></svg>
                 </div>
                 <div>
                     <h3 class="text-base font-extrabold text-slate-900">Tambah Administrator Baru</h3>
-                    <p class="text-xs text-slate-500">Akun pengelola dinas dengan hak akses penuh</p>
+                    <p class="text-xs text-slate-500">Buat akun admin baru</p>
                 </div>
             </div>
             <button type="button" onclick="closeAddAdminModal()" class="p-2 text-slate-400 hover:text-slate-600 rounded-xl hover:bg-slate-100 cursor-pointer">
@@ -492,33 +526,60 @@
             </button>
         </div>
 
-        <form action="{{ route('admin.users.admin.store') }}" method="POST" class="p-6 space-y-4">
+        <form action="{{ route('admin.users.admin.store') }}" method="POST" class="p-6 space-y-4 overflow-y-auto">
             @csrf
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Administrator <span class="text-red-500">*</span></label>
-                <input type="text" name="name" required placeholder="Contoh: Bpk. Haryanto, S.Sos" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
-            </div>
+            <input type="hidden" name="admin_mode" id="admin_mode_input" value="new">
 
-            <div>
-                <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email Login <span class="text-red-500">*</span></label>
-                <input type="email" name="email" required placeholder="Contoh: haryanto@wonogirikab.go.id" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
+            @if($errors->hasAny(['name', 'email', 'password']))
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs font-medium space-y-1">
+                @foreach($errors->all() as $err)
+                    <p>&bull; {{ $err }}</p>
+                @endforeach
             </div>
+            @endif
 
-            <div>
-                <div class="flex items-center justify-between mb-1.5">
-                    <label class="block text-xs font-bold text-slate-700">Kata Sandi Akun <span class="text-red-500">*</span></label>
-                    <button type="button" onclick="generateRandomPassAdmin()" class="text-[10px] font-bold text-amber-700 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md transition-colors">
-                        ⚡ Acak Sandi
-                    </button>
+            <div class="space-y-4">
+                <div>
+                    <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Email Login <span class="text-red-500">*</span></label>
+                    <input type="email" id="admin_new_email_input" name="email" value="{{ old('email') }}" required autocomplete="off"
+                           oninput="scheduleAdminEmailCheck(350)" onblur="scheduleAdminEmailCheck(0)"
+                           placeholder="Contoh: haryanto@wonogirikab.go.id"
+                           class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
+                    <div id="emailLookupFeedback" class="hidden mt-2 p-3 rounded-xl border text-xs leading-relaxed"></div>
                 </div>
-                <input type="text" id="admin_new_pass_input" name="password" required minlength="6" value="AdminWonogiri2026!" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
+
+                <div>
+                    <div class="flex items-center justify-between gap-2 mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Nama Lengkap Administrator <span class="text-red-500">*</span></label>
+                        <span id="adminNameAutoBadge" class="hidden text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                            Otomatis dari akun terdaftar
+                        </span>
+                    </div>
+                    <input type="text" id="admin_new_name_input" name="name" value="{{ old('name') }}" required placeholder="Contoh: Bpk. Haryanto, S.Sos" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
+                </div>
+
+                <div id="adminPasswordWrapper">
+                    <div class="flex items-center justify-between mb-1.5">
+                        <label class="block text-xs font-bold text-slate-700">Kata Sandi Akun <span class="text-red-500">*</span></label>
+                        <button type="button" onclick="generateRandomPassAdmin()" class="text-[10px] font-bold text-amber-700 hover:text-amber-900 bg-amber-100 hover:bg-amber-200 px-2 py-0.5 rounded-md transition-colors cursor-pointer">
+                            ⚡ Acak Sandi
+                        </button>
+                    </div>
+                    <input type="text" id="admin_new_pass_input" name="password" required minlength="6" value="{{ old('password', 'AdminWonogiri2026!') }}" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm font-semibold text-slate-900 focus:bg-white focus:ring-2 focus:ring-red-500/20 focus:border-[#800000] outline-none">
+                    <p class="text-[11px] text-slate-500 mt-1.5">Jika email sudah terdaftar sebagai User/UMKM, akun langsung otomatis memakai nama dan sandi yang sudah terdaftar.</p>
+                </div>
+
+                <div id="existingPasswordNotice" class="hidden p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 leading-relaxed">
+                    <p class="font-bold text-slate-800 mb-0.5">Kata Sandi Akun Terdaftar Dipertahankan</p>
+                    <p>Akun memakai kata sandi yang sudah terdaftar. Gunakan tombol <strong>Reset Sandi</strong> (ikon kunci) di daftar admin jika ingin mengganti sandi.</p>
+                </div>
             </div>
 
-            <div class="flex items-center justify-end gap-2.5 pt-3">
+            <div class="flex items-center justify-end gap-2.5 pt-3 border-t border-slate-100">
                 <button type="button" onclick="closeAddAdminModal()" class="px-4 py-2.5 text-xs font-bold text-slate-600 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer">
                     Batal
                 </button>
-                <button type="submit" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#800000] hover:bg-[#600000] rounded-xl shadow-xs transition-colors cursor-pointer">
+                <button type="submit" id="submitAddAdminBtn" class="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-bold text-white bg-[#800000] hover:bg-[#600000] rounded-xl shadow-xs transition-colors cursor-pointer">
                     <span>Simpan Administrator</span>
                 </button>
             </div>
@@ -689,13 +750,189 @@ function closeProductsListModal() {
 }
 
 // Modal Tambah Admin Baru
+let adminEmailCheckTimer = null;
+let adminEmailCheckSeq = 0;
+let savedManualAdminName = '';
+let isAdminNameAutoLocked = false;
+
 function openAddAdminModal() {
     const modal = document.getElementById('addAdminModal');
     if (modal) modal.classList.remove('hidden');
+
+    const emailInput = document.getElementById('admin_new_email_input');
+    if (emailInput && emailInput.value.trim() !== '') {
+        scheduleAdminEmailCheck(0);
+    } else {
+        resetAdminEmailLookupUI();
+    }
 }
 function closeAddAdminModal() {
     const modal = document.getElementById('addAdminModal');
     if (modal) modal.classList.add('hidden');
+}
+function scheduleAdminEmailCheck(delay = 350) {
+    if (adminEmailCheckTimer) {
+        clearTimeout(adminEmailCheckTimer);
+    }
+    adminEmailCheckTimer = setTimeout(runAdminEmailCheck, delay);
+}
+function resetAdminEmailLookupUI() {
+    const feedback = document.getElementById('emailLookupFeedback');
+    const nameInput = document.getElementById('admin_new_name_input');
+    const nameBadge = document.getElementById('adminNameAutoBadge');
+    const passWrapper = document.getElementById('adminPasswordWrapper');
+    const passInput = document.getElementById('admin_new_pass_input');
+    const existingPassNotice = document.getElementById('existingPasswordNotice');
+    const submitBtn = document.getElementById('submitAddAdminBtn');
+
+    if (feedback) {
+        feedback.className = 'hidden mt-2 p-3 rounded-xl border text-xs leading-relaxed';
+        feedback.replaceChildren();
+    }
+    if (nameInput) {
+        if (isAdminNameAutoLocked) {
+            nameInput.value = savedManualAdminName;
+        }
+        isAdminNameAutoLocked = false;
+        nameInput.readOnly = false;
+        nameInput.required = true;
+        nameInput.classList.remove('bg-slate-100', 'text-slate-600', 'cursor-not-allowed');
+        nameInput.classList.add('bg-slate-50', 'text-slate-900');
+    }
+    if (nameBadge) nameBadge.classList.add('hidden');
+    if (passWrapper) passWrapper.classList.remove('hidden');
+    if (passInput) {
+        passInput.disabled = false;
+        passInput.required = true;
+        if (passInput.value.trim() === '') {
+            passInput.value = 'AdminWonogiri2026!';
+        }
+    }
+    if (existingPassNotice) existingPassNotice.classList.add('hidden');
+    if (submitBtn) {
+        submitBtn.disabled = false;
+        submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+        submitBtn.classList.add('cursor-pointer');
+    }
+}
+function renderEmailLookupMessage(feedback, toneClass, prefixText, strongName, suffixText) {
+    feedback.className = `mt-2 p-3 rounded-xl border text-xs leading-relaxed ${toneClass}`;
+    feedback.replaceChildren();
+
+    const p = document.createElement('p');
+    p.appendChild(document.createTextNode(prefixText));
+
+    if (strongName) {
+        const strong = document.createElement('strong');
+        strong.textContent = strongName;
+        p.appendChild(strong);
+    }
+    if (suffixText) {
+        p.appendChild(document.createTextNode(suffixText));
+    }
+    feedback.appendChild(p);
+}
+async function runAdminEmailCheck() {
+    const emailInput = document.getElementById('admin_new_email_input');
+    if (!emailInput) return;
+
+    const email = emailInput.value.trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        resetAdminEmailLookupUI();
+        return;
+    }
+
+    const seq = ++adminEmailCheckSeq;
+    try {
+        const basePath = "{{ parse_url(route('admin.users.check_admin_email'), PHP_URL_PATH) }}";
+        const url = `${basePath}?email=${encodeURIComponent(email)}`;
+        const response = await fetch(url, {
+            headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+        });
+        if (!response.ok || seq !== adminEmailCheckSeq) return;
+
+        const data = await response.json();
+        if (seq !== adminEmailCheckSeq) return;
+
+        const feedback = document.getElementById('emailLookupFeedback');
+        const nameInput = document.getElementById('admin_new_name_input');
+        const nameBadge = document.getElementById('adminNameAutoBadge');
+        const passWrapper = document.getElementById('adminPasswordWrapper');
+        const passInput = document.getElementById('admin_new_pass_input');
+        const existingPassNotice = document.getElementById('existingPasswordNotice');
+        const submitBtn = document.getElementById('submitAddAdminBtn');
+
+        if (data.status === 'existing_user') {
+            if (nameInput && !isAdminNameAutoLocked) {
+                savedManualAdminName = nameInput.value;
+            }
+            if (nameInput) {
+                isAdminNameAutoLocked = true;
+                nameInput.value = data.name || '';
+                nameInput.readOnly = true;
+                nameInput.required = false;
+                nameInput.classList.remove('bg-slate-50', 'text-slate-900');
+                nameInput.classList.add('bg-slate-100', 'text-slate-600', 'cursor-not-allowed');
+            }
+            if (nameBadge) nameBadge.classList.remove('hidden');
+            if (passWrapper) passWrapper.classList.add('hidden');
+            if (passInput) {
+                passInput.disabled = true;
+                passInput.required = false;
+            }
+            if (existingPassNotice) existingPassNotice.classList.remove('hidden');
+            if (submitBtn) {
+                submitBtn.disabled = false;
+                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                submitBtn.classList.add('cursor-pointer');
+            }
+            if (feedback) {
+                const suffix = data.has_umkm && data.umkm_name
+                    ? ` (UMKM: ${data.umkm_name}).`
+                    : ' (User Terdaftar).';
+                renderEmailLookupMessage(
+                    feedback,
+                    'bg-emerald-50 border-emerald-200 text-emerald-900',
+                    'Email sudah terdaftar atas nama ',
+                    data.name || '-',
+                    suffix
+                );
+            }
+            return;
+        }
+
+        if (data.status === 'already_admin') {
+            resetAdminEmailLookupUI();
+            if (feedback) {
+                renderEmailLookupMessage(
+                    feedback,
+                    'bg-red-50 border-red-200 text-red-800',
+                    'Email ini atas nama ',
+                    data.name || '-',
+                    ' sudah terdaftar sebagai Administrator.'
+                );
+            }
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                submitBtn.classList.remove('cursor-pointer');
+            }
+            return;
+        }
+
+        resetAdminEmailLookupUI();
+        if (data.status === 'new' && feedback) {
+            renderEmailLookupMessage(
+                feedback,
+                'bg-slate-50 border-slate-200 text-slate-600',
+                'Email belum terdaftar — akan dibuat akun ',
+                'Administrator baru',
+                '.'
+            );
+        }
+    } catch (e) {
+        // Diamkan kegagalan jaringan sementara; validasi tetap berjalan saat submit.
+    }
 }
 function generateRandomPassAdmin() {
     const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnpqrstuvwxyz23456789!@#';
@@ -706,6 +943,36 @@ function generateRandomPassAdmin() {
     pass += '!2026';
     const input = document.getElementById('admin_new_pass_input');
     if (input) input.value = pass;
+}
+
+function confirmPromoteAdmin(userId, userName, userEmail) {
+    const msg = `Akun <strong>"${userName}"</strong> (${userEmail}) akan diberi hak akses <strong>Administrator Dinas</strong> secara <strong>Multi-Role</strong>.<br><span class="text-xs text-emerald-700 mt-2 block font-medium">Data & akses toko UMKM/User lamanya tetap aman dan tidak dihapus.</span>`;
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Jadikan Administrator?',
+            html: msg,
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#059669',
+            cancelButtonColor: '#64748b',
+            confirmButtonText: 'Ya, Beri Akses Admin',
+            cancelButtonText: 'Batal',
+            reverseButtons: true,
+            customClass: {
+                popup: 'rounded-2xl shadow-2xl border border-slate-100',
+                confirmButton: 'rounded-xl font-bold px-5 py-2.5 text-sm shadow-sm',
+                cancelButton: 'rounded-xl font-semibold px-5 py-2.5 text-sm shadow-sm'
+            }
+        }).then((result) => {
+            if (result.isConfirmed) {
+                const form = document.getElementById('promote-admin-form-' + userId);
+                if (form) form.submit();
+            }
+        });
+    } else if (confirm(`Jadikan "${userName}" (${userEmail}) sebagai Administrator?`)) {
+        const form = document.getElementById('promote-admin-form-' + userId);
+        if (form) form.submit();
+    }
 }
 
 // Modal Import Excel
@@ -740,11 +1007,31 @@ function generateRandomPass() {
     document.getElementById('new_password_input').value = pass;
 }
 
-function confirmDeleteUser(userId, userName) {
+function confirmDeleteUser(userId, userName, scope = 'umkm', hasOtherRole = false) {
+    const safeName = String(userName || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+    let title = 'Hapus Akun Pengguna?';
+    let htmlMsg = `Apakah Anda yakin ingin menghapus akun <strong>"${safeName}"</strong>?<br><span class="text-xs text-red-500 mt-2 block font-medium">Peringatan: Akun ini beserta seluruh datanya akan dihapus secara permanen.</span>`;
+    let plainMsg = `Apakah Anda yakin ingin menghapus akun "${userName}"?`;
+
+    if (scope === 'admin' && hasOtherRole) {
+        title = 'Hapus Akses Admin?';
+        htmlMsg = `Hapus <strong>"${safeName}"</strong> dari daftar Administrator?<br><span class="text-xs text-emerald-700 mt-2 block font-medium">Akun pengguna dan data UMKM miliknya tetap aktif dan tidak ikut terhapus.</span>`;
+        plainMsg = `Hapus akses Administrator untuk "${userName}"? Akun pengguna dan data UMKM tetap aktif.`;
+    } else if (scope === 'umkm' && hasOtherRole) {
+        title = 'Hapus Data UMKM?';
+        htmlMsg = `Hapus data profil &amp; produk UMKM milik <strong>"${safeName}"</strong>?<br><span class="text-xs text-emerald-700 mt-2 block font-medium">Akun Administrator miliknya tetap aktif dan tidak ikut terhapus.</span>`;
+        plainMsg = `Hapus data UMKM milik "${userName}"? Akun Administrator tetap aktif.`;
+    }
+
     if (typeof Swal !== 'undefined') {
         Swal.fire({
-            title: 'Hapus Akun Pengguna?',
-            html: `Apakah Anda yakin ingin menghapus akun <strong>"${userName}"</strong>?<br><span class="text-xs text-red-500 mt-2 block font-medium">Peringatan: Akun ini beserta aksesnya akan dihapus secara permanen.</span>`,
+            title: title,
+            html: htmlMsg,
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#dc2626',
@@ -765,7 +1052,7 @@ function confirmDeleteUser(userId, userName) {
             }
         });
     } else {
-        if (confirm(`Apakah Anda yakin ingin menghapus akun "${userName}"?`)) {
+        if (confirm(plainMsg)) {
             const form = document.getElementById('delete-user-form-' + userId);
             if (form) form.submit();
         }
@@ -775,5 +1062,9 @@ function confirmDeleteUser(userId, userName) {
 if (window.location.hash === '#modal-import') {
     openImportModal();
 }
+
+@if($currentRole === 'admin' && $errors->hasAny(['name', 'email', 'password']))
+    openAddAdminModal();
+@endif
 </script>
 @endsection

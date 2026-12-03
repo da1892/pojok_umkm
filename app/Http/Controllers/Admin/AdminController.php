@@ -998,34 +998,48 @@ class AdminController extends Controller
         return view('admin.stores.index', compact('umkms'));
     }
 
-    public function destroyUmkm($id)
+    private function deleteUmkmProfileWithMedia(UmkmProfile $umkm, bool $deleteUmkmRecord = true): string
     {
-        $umkm = UmkmProfile::findOrFail($id);
+        $umkm->loadMissing('products');
         $businessName = $umkm->business_name;
-        $userId = $umkm->user_id;
 
-        // Bersihkan foto toko dari storage
-        if ($umkm->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($umkm->image_path)) {
-            \Illuminate\Support\Facades\Storage::disk('public')->delete($umkm->image_path);
+        if ($umkm->image_path && Storage::disk('public')->exists($umkm->image_path)) {
+            Storage::disk('public')->delete($umkm->image_path);
         }
 
-        // Bersihkan produk dan gambar produk
         foreach ($umkm->products as $product) {
-            if ($product->image_path && \Illuminate\Support\Facades\Storage::disk('public')->exists($product->image_path)) {
-                \Illuminate\Support\Facades\Storage::disk('public')->delete($product->image_path);
+            if ($product->image_path && Storage::disk('public')->exists($product->image_path)) {
+                Storage::disk('public')->delete($product->image_path);
             }
             if (!empty($product->images) && is_array($product->images)) {
                 foreach ($product->images as $img) {
-                    if (\Illuminate\Support\Facades\Storage::disk('public')->exists($img)) {
-                        \Illuminate\Support\Facades\Storage::disk('public')->delete($img);
+                    if ($img && Storage::disk('public')->exists($img)) {
+                        Storage::disk('public')->delete($img);
                     }
                 }
             }
-            $product->delete();
+            if ($deleteUmkmRecord) {
+                $product->delete();
+            }
         }
 
-        $umkm->delete();
-        
+        if ($deleteUmkmRecord) {
+            $umkm->delete();
+        }
+
+        return $businessName;
+    }
+
+    public function destroyUmkm($id)
+    {
+        $umkm = UmkmProfile::with(['user', 'products'])->findOrFail($id);
+        $owner = $umkm->user;
+        $businessName = $this->deleteUmkmProfileWithMedia($umkm, true);
+
+        if ($owner && $owner->isAdmin()) {
+            $owner->update(['role' => 'admin']);
+        }
+
         return back()->with('success', "Akun UMKM '{$businessName}' beserta seluruh produknya telah berhasil dihapus.");
     }
 
@@ -1464,34 +1478,97 @@ class AdminController extends Controller
         return file_exists($path) ? json_decode(file_get_contents($path), true) : [];
     }
 
+    /**
+     * Pastikan kolom multi-role is_admin tersedia di tabel users (fail-safe jika server belum jalankan migrate).
+     */
+    private function ensureMultiRoleSchema(): bool
+    {
+        if (Schema::hasColumn('users', 'is_admin')) {
+            return true;
+        }
+
+        try {
+            $driver = DB::getDriverName();
+            if ($driver === 'pgsql') {
+                DB::statement('ALTER TABLE users ADD COLUMN IF NOT EXISTS is_admin BOOLEAN DEFAULT FALSE');
+                DB::statement("UPDATE users SET is_admin = TRUE WHERE role = 'admin'");
+            } elseif ($driver === 'mysql') {
+                DB::statement('ALTER TABLE users ADD COLUMN is_admin TINYINT(1) NOT NULL DEFAULT 0');
+                DB::statement("UPDATE users SET is_admin = 1 WHERE role = 'admin'");
+            }
+        } catch (\Throwable $e) {
+            Log::warning('Gagal auto-migrasi kolom is_admin: ' . $e->getMessage());
+        }
+
+        return Schema::hasColumn('users', 'is_admin');
+    }
+
+    /**
+     * Filter query user yang memiliki hak akses Administrator (role admin atau multi-role is_admin).
+     */
+    private function applyAdminScope($query, bool $hasIsAdmin)
+    {
+        if ($hasIsAdmin) {
+            return $query->where(function ($q) {
+                $q->where('role', 'admin')->orWhere('is_admin', true);
+            });
+        }
+
+        return $query->where('role', 'admin');
+    }
+
+    /**
+     * Berikan hak akses Administrator ke akun yang sudah ada sambil mempertahankan role User/UMKM-nya.
+     */
+    private function grantAdminAccess(User $user, ?string $newPassword = null): bool
+    {
+        $updates = [
+            'is_admin' => true,
+            'email_verified_at' => $user->email_verified_at ?? now(),
+        ];
+
+        $passwordUpdated = false;
+        if (!empty($newPassword)) {
+            $updates['password'] = Hash::make($newPassword);
+            $passwordUpdated = true;
+        }
+
+        $user->update($updates);
+        return $passwordUpdated;
+    }
+
     public function usersIndex(Request $request)
     {
+        $hasIsAdmin = $this->ensureMultiRoleSchema();
         // Hanya ada dua pilihan: 'umkm' (default) atau 'admin'
         $currentRole = $request->input('role') === 'admin' ? 'admin' : 'umkm';
+        $likeOp = DB::getDriverName() === 'pgsql' ? 'ilike' : 'like';
 
         $query = User::latest();
 
         if ($currentRole === 'admin') {
-            $query->where('role', 'admin');
+            $this->applyAdminScope($query, $hasIsAdmin)->with(['umkmProfile']);
         } else {
-            // Tampilkan seluruh akun pelaku UMKM terdaftar (akun ber-role umkm atau yang memiliki toko UMKM)
-            $query->where(function($q) {
-                $q->where('role', 'umkm')->orWhereHas('umkmProfile');
-            })->where('role', '!=', 'admin')->with(['umkmProfile.products']);
+            // Tampilkan seluruh pelaku UMKM terdaftar (termasuk multi-role admin yang memiliki toko UMKM)
+            $query->where(function ($q) {
+                $q->where('role', 'umkm')->orWhere(function ($sub) {
+                    $sub->whereHas('umkmProfile')->where('role', '!=', 'admin');
+                });
+            })->with(['umkmProfile.products']);
         }
 
         // Pencarian Nama, Email, atau Toko UMKM
         if ($request->filled('search')) {
             $search = trim($request->search);
-            $query->where(function($q) use ($search, $currentRole) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('email', 'like', "%{$search}%");
+            $query->where(function ($q) use ($search, $currentRole, $likeOp) {
+                $q->where('name', $likeOp, "%{$search}%")
+                  ->orWhere('email', $likeOp, "%{$search}%");
                 if ($currentRole === 'umkm') {
-                    $q->orWhereHas('umkmProfile', function($u) use ($search) {
-                        $u->where('business_name', 'like', "%{$search}%")
-                          ->orWhere('phone', 'like', "%{$search}%")
-                          ->orWhere('district', 'like', "%{$search}%")
-                          ->orWhere('village', 'like', "%{$search}%");
+                    $q->orWhereHas('umkmProfile', function ($u) use ($search, $likeOp) {
+                        $u->where('business_name', $likeOp, "%{$search}%")
+                          ->orWhere('phone', $likeOp, "%{$search}%")
+                          ->orWhere('district', $likeOp, "%{$search}%")
+                          ->orWhere('village', $likeOp, "%{$search}%");
                     });
                 }
             });
@@ -1499,17 +1576,14 @@ class AdminController extends Controller
 
         $users = $query->paginate(15)->withQueryString();
 
-        $usersCounts = DB::selectOne("
-            SELECT
-                (SELECT count(*) FROM users WHERE (role = 'umkm' OR id IN (SELECT user_id FROM umkm_profiles WHERE user_id IS NOT NULL)) AND role != 'admin') as total_umkm,
-                (SELECT count(*) FROM users WHERE role = 'admin') as total_admin,
-                (SELECT count(*) FROM products) as total_products,
-                (SELECT count(*) FROM umkm_profiles WHERE status = 'verified') as total_verified_umkms
-        ");
-        $totalUmkmUsers = (int)($usersCounts->total_umkm ?? 0);
-        $totalAdminUsers = (int)($usersCounts->total_admin ?? 0);
-        $totalProductsCount = (int)($usersCounts->total_products ?? 0);
-        $totalVerifiedUmkms = (int)($usersCounts->total_verified_umkms ?? 0);
+        $totalUmkmUsers = User::where(function ($q) {
+            $q->where('role', 'umkm')->orWhere(function ($sub) {
+                $sub->whereHas('umkmProfile')->where('role', '!=', 'admin');
+            });
+        })->count();
+        $totalAdminUsers = $this->applyAdminScope(User::query(), $hasIsAdmin)->count();
+        $totalProductsCount = Product::count();
+        $totalVerifiedUmkms = UmkmProfile::where('status', 'verified')->count();
 
         $districts = $this->getWilayahWonogiri();
 
@@ -1524,30 +1598,172 @@ class AdminController extends Controller
         ));
     }
 
+    public function checkAdminEmail(Request $request)
+    {
+        $email = strtolower(trim((string) $request->query('email', '')));
+        if ($email === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            return response()->json(['status' => 'invalid']);
+        }
+
+        $hasIsAdmin = $this->ensureMultiRoleSchema();
+        $columns = ['id', 'name', 'email', 'role'];
+        if ($hasIsAdmin) {
+            $columns[] = 'is_admin';
+        }
+
+        $user = User::with('umkmProfile:id,user_id,business_name')
+            ->whereRaw('LOWER(email) = ?', [$email])
+            ->first($columns);
+
+        if (!$user) {
+            return response()->json(['status' => 'new']);
+        }
+
+        $umkmName = $user->umkmProfile?->business_name;
+
+        return response()->json([
+            'status' => $user->isAdmin() ? 'already_admin' : 'existing_user',
+            'name' => $user->name,
+            'has_umkm' => $umkmName !== null,
+            'umkm_name' => $umkmName,
+        ]);
+    }
+
     public function storeAdminUser(Request $request)
     {
+        $hasIsAdmin = $this->ensureMultiRoleSchema();
+        $mode = $request->input('admin_mode', 'new');
+
+        if ($mode === 'existing') {
+            $request->validate([
+                'existing_user_id' => 'required|exists:users,id',
+                'existing_new_password' => 'nullable|string|min:6',
+            ], [
+                'existing_user_id.required' => 'Pilih akun terdaftar yang akan diberi akses Administrator.',
+                'existing_user_id.exists' => 'Akun pengguna yang dipilih tidak ditemukan.',
+                'existing_new_password.min' => 'Kata sandi baru minimal 6 karakter.',
+            ]);
+
+            if (!$hasIsAdmin) {
+                return back()->with('error', 'Skema multi-role (kolom is_admin) belum tersedia di database. Jalankan php artisan migrate terlebih dahulu.');
+            }
+
+            $targetUser = User::with('umkmProfile')->findOrFail($request->existing_user_id);
+            if ($targetUser->isAdmin()) {
+                return back()->withErrors([
+                    'existing_user_id' => "Akun '{$targetUser->name}' ({$targetUser->email}) sudah memiliki akses Administrator.",
+                ])->withInput();
+            }
+
+            $passwordUpdated = $this->grantAdminAccess($targetUser, $request->input('existing_new_password'));
+            $roleLabel = $targetUser->hasUmkmStore() ? 'Pelaku UMKM' : 'User Terdaftar';
+            $passNote = $passwordUpdated
+                ? ' Kata sandi akun ikut diperbarui sesuai input.'
+                : ' Kata sandi lama akun tetap berlaku.';
+
+            return redirect()->route('admin.users.index', ['role' => 'admin'])
+                ->with('success', "Akses Administrator berhasil ditambahkan ke '{$targetUser->name}' ({$targetUser->email}) dengan mode Multi-Role (peran {$roleLabel} tetap aktif).{$passNote}");
+        }
+
+        $email = strtolower(trim((string) $request->input('email')));
+        $request->merge(['email' => $email]);
+
+        $request->validate([
+            'email' => 'required|email|max:255',
+        ], [
+            'email.required' => 'Email administrator wajib diisi.',
+            'email.email' => 'Format alamat email tidak valid.',
+        ]);
+
+        $existingUser = User::with('umkmProfile')->whereRaw('LOWER(email) = ?', [$email])->first();
+
+        if ($existingUser) {
+            if ($existingUser->isAdmin()) {
+                return back()->withErrors([
+                    'email' => "Email '{$existingUser->email}' sudah terdaftar dan sudah memiliki akses Administrator.",
+                ])->withInput();
+            }
+
+            if (!$hasIsAdmin) {
+                return back()->with('error', 'Skema multi-role (kolom is_admin) belum tersedia di database. Jalankan php artisan migrate terlebih dahulu.');
+            }
+
+            $this->grantAdminAccess($existingUser, null);
+
+            return redirect()->route('admin.users.index', ['role' => 'admin'])
+                ->with('success', "Email '{$existingUser->email}' sudah terdaftar sebagai admin.");
+        }
+
         $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|max:255|unique:users,email',
             'password' => 'required|string|min:6',
         ], [
             'name.required' => 'Nama administrator wajib diisi.',
-            'email.required' => 'Email administrator wajib diisi.',
-            'email.unique' => 'Email ini sudah terdaftar.',
-            'password.required' => 'Kata sandi wajib diisi.',
+            'password.required' => 'Kata sandi wajib diisi minimal 6 karakter untuk akun Admin baru.',
             'password.min' => 'Kata sandi minimal 6 karakter.',
         ]);
 
-        $admin = User::create([
+        $createData = [
             'name' => trim($request->name),
-            'email' => strtolower(trim($request->email)),
+            'email' => $email,
             'password' => Hash::make($request->password),
             'role' => 'admin',
             'email_verified_at' => now(),
-        ]);
+        ];
+        if ($hasIsAdmin) {
+            $createData['is_admin'] = true;
+        }
+
+        $admin = User::create($createData);
 
         return redirect()->route('admin.users.index', ['role' => 'admin'])
             ->with('success', "Akun Administrator '{$admin->name}' ({$admin->email}) berhasil dibuat dengan sandi: {$request->password}");
+    }
+
+    public function promoteToAdmin($user_id)
+    {
+        if (!$this->ensureMultiRoleSchema()) {
+            return back()->with('error', 'Skema multi-role (kolom is_admin) belum tersedia di database. Jalankan php artisan migrate terlebih dahulu.');
+        }
+
+        $user = User::with('umkmProfile')->findOrFail($user_id);
+        if ($user->isAdmin()) {
+            return back()->with('warning', "Akun '{$user->name}' ({$user->email}) sudah memiliki akses Administrator.");
+        }
+
+        $this->grantAdminAccess($user, null);
+        $roleLabel = $user->hasUmkmStore() ? 'Pelaku UMKM' : 'User Terdaftar';
+
+        return back()->with('success', "Hak akses Administrator berhasil ditambahkan ke '{$user->name}' ({$user->email}). Akun kini berstatus Multi-Role (Admin & {$roleLabel}).");
+    }
+
+    public function revokeAdmin($user_id)
+    {
+        if (auth()->id() == $user_id) {
+            return back()->with('error', 'Anda tidak dapat mencabut akses Administrator akun Anda sendiri.');
+        }
+
+        $hasIsAdmin = $this->ensureMultiRoleSchema();
+        $user = User::with('umkmProfile')->findOrFail($user_id);
+
+        if (!$user->isAdmin()) {
+            return back()->with('warning', "Akun '{$user->name}' tidak memiliki akses Administrator.");
+        }
+
+        if ($this->applyAdminScope(User::query(), $hasIsAdmin)->count() <= 1) {
+            return back()->with('error', 'Tidak dapat mencabut akses Administrator karena minimal harus tersisa 1 akun Administrator aktif.');
+        }
+
+        $updates = [];
+        if ($user->role === 'admin') {
+            $updates['role'] = $user->umkmProfile ? 'umkm' : 'user';
+        }
+        if ($hasIsAdmin) {
+            $updates['is_admin'] = false;
+        }
+        $user->update($updates);
+
+        return back()->with('success', "Akses Administrator untuk '{$user->name}' ({$user->email}) berhasil dicabut tanpa menghapus data akun/tokonya.");
     }
 
     public function createUmkmUser()
@@ -1765,35 +1981,56 @@ class AdminController extends Controller
         return back()->with('success', "Kata sandi untuk pengguna '{$user->name}' ({$user->email}) berhasil diperbarui menjadi: {$request->password}");
     }
 
-    public function destroyUser($user_id)
+    public function destroyUser(Request $request, $user_id)
     {
         if (auth()->id() == $user_id) {
             return back()->with('error', 'Anda tidak dapat menghapus akun Anda sendiri.');
         }
 
+        $hasIsAdmin = $this->ensureMultiRoleSchema();
         $user = User::with(['umkmProfile.products'])->findOrFail($user_id);
+        $scope = $request->input('delete_scope');
+
+        $willRemoveAdminAccess = !($scope === 'umkm' && $user->isAdmin());
+        if ($willRemoveAdminAccess && $user->isAdmin() && $this->applyAdminScope(User::query(), $hasIsAdmin)->count() <= 1) {
+            return back()->with('error', 'Tidak dapat menghapus akun ini karena minimal harus tersisa 1 Administrator aktif.');
+        }
+
         $userName = $user->name;
         $userEmail = $user->email;
 
-        // Bersihkan foto file profil & produk jika ada
+        // Jika dihapus dari tab Admin dan akun ini juga berperan sebagai User/UMKM:
+        // cukup cabut akses adminnya saja agar akun user & toko UMKM tetap aktif.
+        if ($scope === 'admin' && ($user->hasUmkmStore() || $user->role !== 'admin')) {
+            $updates = [
+                'role' => $user->hasUmkmStore() ? 'umkm' : ($user->role !== 'admin' ? $user->role : 'user'),
+            ];
+            if ($hasIsAdmin) {
+                $updates['is_admin'] = false;
+            }
+            $user->update($updates);
+
+            return back()->with('success', "Akses Administrator untuk '{$userName}' ({$userEmail}) berhasil dihapus. Akun pengguna dan data UMKM tetap aktif.");
+        }
+
+        // Sebaliknya, jika dihapus dari tab Pelaku UMKM dan akun ini juga Admin:
+        // cukup hapus profil toko & produk UMKM-nya saja agar akun Administrator tetap aktif.
+        if ($scope === 'umkm' && $user->isAdmin()) {
+            if ($user->umkmProfile) {
+                $this->deleteUmkmProfileWithMedia($user->umkmProfile, true);
+            }
+
+            $updates = ['role' => 'admin'];
+            if ($hasIsAdmin) {
+                $updates['is_admin'] = true;
+            }
+            $user->update($updates);
+
+            return back()->with('success', "Data UMKM milik '{$userName}' ({$userEmail}) berhasil dihapus. Akun Administrator tetap aktif.");
+        }
+
         if ($user->umkmProfile) {
-            if ($user->umkmProfile->image_path && Storage::disk('public')->exists($user->umkmProfile->image_path)) {
-                Storage::disk('public')->delete($user->umkmProfile->image_path);
-            }
-            if ($user->umkmProfile->products) {
-                foreach ($user->umkmProfile->products as $prod) {
-                    if ($prod->image_path && Storage::disk('public')->exists($prod->image_path)) {
-                        Storage::disk('public')->delete($prod->image_path);
-                    }
-                    if (!empty($prod->images)) {
-                        foreach ((array)$prod->images as $img) {
-                            if ($img && Storage::disk('public')->exists($img)) {
-                                Storage::disk('public')->delete($img);
-                            }
-                        }
-                    }
-                }
-            }
+            $this->deleteUmkmProfileWithMedia($user->umkmProfile, false);
         }
 
         $user->delete();
