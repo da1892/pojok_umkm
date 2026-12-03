@@ -92,4 +92,19 @@ class ComprehensiveSystemTest extends TestCase
     {
         $this->get('/halaman-yang-pasti-tidak-ada-random-404-test')->assertStatus(404);
     }
+
+    public function test_template_download(): void
+    {
+        if ($this->admin) {
+            $response = $this->actingAs($this->admin)->get('/admin/users/unduh-template');
+            $response->assertStatus(200);
+            $response->assertHeader('content-type', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+
+            $csvResponse = $this->actingAs($this->admin)->get('/admin/users/unduh-template?format=csv');
+            $csvResponse->assertStatus(200);
+            $this->assertStringContainsString('nama_usaha', $csvResponse->streamedContent());
+            $this->assertStringContainsString('kategori_produk', $csvResponse->streamedContent());
+            $this->assertStringContainsString('P-IRT', $csvResponse->streamedContent());
+        }
+    }
 }

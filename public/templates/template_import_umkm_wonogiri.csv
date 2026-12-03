@@ -1,1 +1,2 @@
-﻿nama_pemilik;email;password;gender;nama_usaha;no_whatsapp;kecamatan;desa;alamat;kategori_produk;nama_produk;deskripsi_produk;nib;pirt;halal
+﻿nama_pemilik;email;password;gender;nama_usaha;no_whatsapp;kecamatan;desa;alamat;kategori_produk;NIB;P-IRT;"Sertifikat Halal"
+"Budi Santoso";budi.santoso@example.com;password123;L;"Mete Berkah Wonogiri";081234567890;Wonogiri;Giriwono;"Jl. Ahmad Yani No. 12";"Makanan & Minuman";1234567890123;"P-IRT 2063312010123-26";ID3311000012345
