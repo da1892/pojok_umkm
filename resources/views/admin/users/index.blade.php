@@ -276,14 +276,8 @@
                                     {{ strtoupper(substr($user->name, 0, 2)) }}
                                 </div>
                                 <div class="min-w-0">
-                                    <div class="font-bold text-slate-900 leading-snug flex items-center gap-1.5 flex-wrap">
+                                    <div class="font-bold text-slate-900 leading-snug">
                                         <span>{{ $user->name }}</span>
-                                        @if($user->id === auth()->id())
-                                        <span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-blue-100 text-blue-700 shrink-0">(Anda)</span>
-                                        @endif
-                                        @if($user->isAdmin())
-                                        <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-red-100 text-[#800000] border border-red-200 shrink-0">+ Admin</span>
-                                        @endif
                                     </div>
                                     <p class="text-[11px] text-slate-500 font-medium break-all mt-0.5">{{ $user->email }}</p>
                                 </div>
@@ -414,19 +408,6 @@
                                    class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-blue-50 text-blue-700 hover:bg-blue-600 hover:text-white border border-blue-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
                                     <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>
                                 </a>
-                                @endif
-
-                                @if(!$user->isAdmin())
-                                <button type="button"
-                                        onclick="confirmPromoteAdmin('{{ $user->id }}', '{{ addslashes($user->name) }}', '{{ addslashes($user->email) }}')"
-                                        data-tooltip="Jadikan Admin"
-                                        title="Jadikan Admin"
-                                        class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-600 hover:text-white border border-emerald-200/80 flex items-center justify-center transition-all duration-200 shadow-2xs cursor-pointer">
-                                    <svg class="w-3.5 h-3.5 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
-                                </button>
-                                <form id="promote-admin-form-{{ $user->id }}" action="{{ route('admin.users.promote_admin', $user->id) }}" method="POST" class="hidden">
-                                    @csrf
-                                </form>
                                 @endif
 
                                 <button type="button" 
@@ -1033,36 +1014,6 @@ function generateRandomPassAdmin() {
     pass += '!2026';
     const input = document.getElementById('admin_new_pass_input');
     if (input) input.value = pass;
-}
-
-function confirmPromoteAdmin(userId, userName, userEmail) {
-    const msg = `Akun <strong>"${userName}"</strong> (${userEmail}) akan diberi hak akses <strong>Administrator Dinas</strong> secara <strong>Multi-Role</strong>.<br><span class="text-xs text-emerald-700 mt-2 block font-medium">Data & akses toko UMKM/User lamanya tetap aman dan tidak dihapus.</span>`;
-    if (typeof Swal !== 'undefined') {
-        Swal.fire({
-            title: 'Jadikan Administrator?',
-            html: msg,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#059669',
-            cancelButtonColor: '#64748b',
-            confirmButtonText: 'Ya, Beri Akses Admin',
-            cancelButtonText: 'Batal',
-            reverseButtons: true,
-            customClass: {
-                popup: 'rounded-2xl shadow-2xl border border-slate-100',
-                confirmButton: 'rounded-xl font-bold px-5 py-2.5 text-sm shadow-sm',
-                cancelButton: 'rounded-xl font-semibold px-5 py-2.5 text-sm shadow-sm'
-            }
-        }).then((result) => {
-            if (result.isConfirmed) {
-                const form = document.getElementById('promote-admin-form-' + userId);
-                if (form) form.submit();
-            }
-        });
-    } else if (confirm(`Jadikan "${userName}" (${userEmail}) sebagai Administrator?`)) {
-        const form = document.getElementById('promote-admin-form-' + userId);
-        if (form) form.submit();
-    }
 }
 
 // Modal Import Excel

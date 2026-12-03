@@ -111,7 +111,8 @@ class MultiRoleAdminTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.users.index', ['role' => 'umkm']))
             ->assertSee('npitri83@gmail.com')
-            ->assertSee('+ Admin')
+            ->assertDontSee('+ Admin')
+            ->assertDontSee('Jadikan Admin')
             ->assertDontSee('(Multi-Role)')
             ->assertDontSee('Cabut Akses Admin');
 
@@ -125,7 +126,13 @@ class MultiRoleAdminTest extends TestCase
         $this->actingAs($umkmOwner)
             ->get(route('admin.users.index'))
             ->assertStatus(200)
-            ->assertSee('Lihat UMKM Saya');
+            ->assertSee('Lihat UMKM Saya')
+            ->assertDontSee('(Anda)');
+
+        $this->actingAs($umkmOwner)
+            ->get(route('admin.users.index', ['role' => 'admin']))
+            ->assertStatus(200)
+            ->assertSee('(Anda)');
 
         // Primary admin (admin@pojokumkm.com) does NOT see UMKM tab or Buka Toko CTA on public homepage,
         // and visiting /toko redirects back to admin dashboard
