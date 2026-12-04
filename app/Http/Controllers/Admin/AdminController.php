@@ -2290,11 +2290,15 @@ class AdminController extends Controller
     public function importExcel(Request $request)
     {
         $request->validate([
-            'file' => 'required|file|max:5120',
+            'file' => 'required|file|max:20480',
         ], [
             'file.required' => 'Pilih file Excel (.xlsx) atau CSV yang akan diimpor.',
-            'file.max' => 'Ukuran file maksimal 5MB.',
+            'file.max' => 'Ukuran file maksimal 20MB.',
         ]);
+
+        if (function_exists('set_time_limit')) {
+            @set_time_limit(300);
+        }
 
         $file = $request->file('file');
         $extension = strtolower($file->getClientOriginalExtension());
@@ -2344,9 +2348,29 @@ class AdminController extends Controller
         $importedCount = 0;
         $skippedCount = 0;
         $duplicateDetails = [];
-        $seenEmails = [];
-        $seenBusinessNames = [];
 
+        // Muat daftar email & nama usaha existing sekali saja untuk cek duplikat O(1)
+        $existingEmails = [];
+        foreach (User::pluck('email') as $existingEmail) {
+            $normEmail = strtolower(trim((string)$existingEmail));
+            if ($normEmail !== '') {
+                $existingEmails[$normEmail] = true;
+            }
+        }
+
+        $existingBusinesses = [];
+        foreach (UmkmProfile::pluck('business_name') as $existingBusiness) {
+            $normBusiness = strtolower(trim((string)$existingBusiness));
+            if ($normBusiness !== '') {
+                $existingBusinesses[$normBusiness] = true;
+            }
+        }
+
+        $hasIsManagedByAdmin = Schema::hasColumn('umkm_profiles', 'is_managed_by_admin');
+        $hasIsFeatured = Schema::hasColumn('products', 'is_featured');
+        $passwordHashCache = [];
+
+        DB::connection()->disableQueryLog();
         DB::beginTransaction();
         try {
             foreach ($rows as $rowIndex => $row) {
@@ -2401,10 +2425,8 @@ class AdminController extends Controller
                 }
 
                 // Cek apakah data sudah ada sebelumnya di sistem (berdasarkan nama toko atau email)
-                $lowerNamaUsaha = strtolower($namaUsaha);
-                $isBusinessExists = UmkmProfile::whereRaw('LOWER(TRIM(business_name)) = ?', [$lowerNamaUsaha])->exists()
-                                    || in_array($lowerNamaUsaha, $seenBusinessNames);
-                $isEmailExists = $email ? (User::where('email', $email)->exists() || in_array($email, $seenEmails)) : false;
+                $isBusinessExists = isset($existingBusinesses[$lowerNamaUsaha]);
+                $isEmailExists = $email ? isset($existingEmails[$email]) : false;
 
                 if ($isBusinessExists || $isEmailExists) {
                     $skippedCount++;
@@ -2432,21 +2454,30 @@ class AdminController extends Controller
                     if (empty($baseSlug)) $baseSlug = 'umkm' . ($rowIndex + 1);
                     $email = $baseSlug . '@pojokumkm.id';
                     $suffix = 1;
-                    while (User::where('email', $email)->exists() || in_array($email, $seenEmails)) {
+                    while (isset($existingEmails[$email])) {
                         $email = $baseSlug . $suffix . '@pojokumkm.id';
                         $suffix++;
                     }
                 }
 
-                // Catat ke daftar antrean batch yang sedang diproses
-                $seenEmails[] = $email;
-                $seenBusinessNames[] = $lowerNamaUsaha;
+                // Cache hash password agar nilai sandi yang sama (misal default) tidak di-hash ulang tiap baris
+                if (!isset($passwordHashCache[$password])) {
+                    if (count($passwordHashCache) >= 500) {
+                        $passwordHashCache = [];
+                    }
+                    $passwordHashCache[$password] = Hash::make($password);
+                }
+                $hashedPassword = $passwordHashCache[$password];
+
+                // Catat ke daftar existing agar duplikasi dalam file yang sama tetap terdeteksi
+                $existingEmails[$email] = true;
+                $existingBusinesses[$lowerNamaUsaha] = true;
 
                 // 1. Buat User
                 $user = User::create([
                     'name' => $namaPemilik,
                     'email' => $email,
-                    'password' => Hash::make($password),
+                    'password' => $hashedPassword,
                     'role' => 'umkm',
                     'email_verified_at' => now(),
                 ]);
@@ -2469,7 +2500,7 @@ class AdminController extends Controller
                     'status' => 'verified',
                 ];
 
-                if (Schema::hasColumn('umkm_profiles', 'is_managed_by_admin')) {
+                if ($hasIsManagedByAdmin) {
                     $umkmData['is_managed_by_admin'] = true;
                 }
 
@@ -2485,7 +2516,7 @@ class AdminController extends Controller
                         'description' => $deskripsiProduk ?: $namaProduk,
                         'status' => 'verified',
                     ];
-                    if (Schema::hasColumn('products', 'is_featured')) {
+                    if ($hasIsFeatured) {
                         $productData['is_featured'] = false;
                     }
                     Product::create($productData);
@@ -2552,7 +2583,7 @@ class AdminController extends Controller
             $handle = fopen($filePath, 'r');
             if ($handle !== false) {
                 $firstLine = fgets($handle);
-                $delimiter = (substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
+                $delimiter = ($firstLine !== false && substr_count($firstLine, ';') > substr_count($firstLine, ',')) ? ';' : ',';
                 rewind($handle);
 
                 $bom = fread($handle, 3);
@@ -2561,85 +2592,306 @@ class AdminController extends Controller
                 }
 
                 while (($data = fgetcsv($handle, 0, $delimiter, '"', "\\")) !== false) {
-                    if (!empty(array_filter($data, fn($v) => trim($v) !== ''))) {
-                        $rows[] = array_map('trim', $data);
+                    if (!empty(array_filter($data, fn($v) => trim((string)$v) !== ''))) {
+                        $rows[] = array_map(fn($v) => trim((string)$v), $data);
                     }
                 }
                 fclose($handle);
             }
-        } elseif ($extension === 'xlsx') {
+            return $rows;
+        }
+
+        if ($extension === 'xlsx') {
             $zip = new \ZipArchive();
             if ($zip->open($filePath) === true) {
-                $sharedStrings = [];
-                $sharedStringsXml = $zip->getFromName('xl/sharedStrings.xml');
-                if ($sharedStringsXml !== false) {
-                    $xml = simplexml_load_string($sharedStringsXml);
-                    if ($xml && isset($xml->si)) {
-                        foreach ($xml->si as $si) {
-                            if (isset($si->t)) {
-                                $sharedStrings[] = (string)$si->t;
-                            } elseif (isset($si->r)) {
-                                $text = '';
-                                foreach ($si->r as $r) {
-                                    $text .= (string)$r->t;
-                                }
-                                $sharedStrings[] = $text;
-                            } else {
+                try {
+                    $sharedStringsTmp = $this->extractZipEntryToTempFile($zip, 'xl/sharedStrings.xml');
+                    $sharedStrings = [];
+                    if ($sharedStringsTmp !== null) {
+                        try {
+                            $sharedStrings = $this->readSharedStringsStreaming($sharedStringsTmp);
+                        } finally {
+                            @unlink($sharedStringsTmp);
+                        }
+                    }
+
+                    $sheetEntry = $this->resolveFirstWorksheetEntry($zip);
+                    $sheetTmp = $this->extractZipEntryToTempFile($zip, $sheetEntry);
+                    if ($sheetTmp !== null) {
+                        try {
+                            $rows = $this->readSheetRowsStreaming($sheetTmp, $sharedStrings);
+                        } finally {
+                            @unlink($sheetTmp);
+                        }
+                    }
+                } finally {
+                    $zip->close();
+                }
+            }
+        }
+
+        return $rows;
+    }
+
+    private function extractZipEntryToTempFile(\ZipArchive $zip, string $entryName): ?string
+    {
+        $stream = $zip->getStream($entryName);
+        if ($stream === false) {
+            return null;
+        }
+
+        $tmpPath = tempnam(sys_get_temp_dir(), 'umkm_xml_');
+        if ($tmpPath === false) {
+            fclose($stream);
+            return null;
+        }
+
+        $out = fopen($tmpPath, 'wb');
+        if ($out === false) {
+            fclose($stream);
+            @unlink($tmpPath);
+            return null;
+        }
+
+        while (!feof($stream)) {
+            $chunk = fread($stream, 65536);
+            if ($chunk === false) {
+                break;
+            }
+            fwrite($out, $chunk);
+        }
+
+        fclose($stream);
+        fclose($out);
+
+        return $tmpPath;
+    }
+
+    private function resolveFirstWorksheetEntry(\ZipArchive $zip): string
+    {
+        $default = 'xl/worksheets/sheet1.xml';
+        $workbookXml = $zip->getFromName('xl/workbook.xml');
+        $relsXml = $zip->getFromName('xl/_rels/workbook.xml.rels');
+
+        if ($workbookXml === false || $relsXml === false) {
+            return $default;
+        }
+
+        $wb = @simplexml_load_string($workbookXml);
+        $rels = @simplexml_load_string($relsXml);
+        if (!$wb || !$rels) {
+            return $default;
+        }
+
+        $ridMap = [];
+        foreach ($rels->Relationship as $rel) {
+            $ridMap[(string)$rel['Id']] = (string)$rel['Target'];
+        }
+
+        $sheets = $wb->sheets->sheet ?? null;
+        if ($sheets && isset($sheets[0])) {
+            $rAttrs = $sheets[0]->attributes('http://schemas.openxmlformats.org/officeDocument/2006/relationships');
+            $rid = (string)($rAttrs['id'] ?? '');
+            if ($rid !== '' && isset($ridMap[$rid])) {
+                $target = ltrim($ridMap[$rid], '/');
+                $resolved = str_starts_with($target, 'xl/') ? $target : 'xl/' . $target;
+                if ($zip->locateName($resolved) !== false) {
+                    return $resolved;
+                }
+            }
+        }
+
+        return $default;
+    }
+
+    private function readSharedStringsStreaming(string $xmlPath): array
+    {
+        $sharedStrings = [];
+        if (class_exists(\XMLReader::class)) {
+            $reader = new \XMLReader();
+            if ($reader->open($xmlPath)) {
+                $inSi = false;
+                $inT = false;
+                $inPhonetic = false;
+                $siBuf = '';
+
+                while ($reader->read()) {
+                    $type = $reader->nodeType;
+                    $name = $reader->localName;
+
+                    if ($type === \XMLReader::ELEMENT) {
+                        if ($name === 'si') {
+                            $inSi = !$reader->isEmptyElement;
+                            $inT = false;
+                            $inPhonetic = false;
+                            $siBuf = '';
+                            if ($reader->isEmptyElement) {
                                 $sharedStrings[] = '';
                             }
+                        } elseif ($inSi) {
+                            if ($name === 'rPh' && !$reader->isEmptyElement) {
+                                $inPhonetic = true;
+                            } elseif ($name === 't' && !$inPhonetic && !$reader->isEmptyElement) {
+                                $inT = true;
+                            }
+                        }
+                    } elseif ($inSi && $inT && !$inPhonetic && in_array($type, [\XMLReader::TEXT, \XMLReader::CDATA, \XMLReader::SIGNIFICANT_WHITESPACE], true)) {
+                        $siBuf .= $reader->value;
+                    } elseif ($type === \XMLReader::END_ELEMENT) {
+                        if ($name === 't') {
+                            $inT = false;
+                        } elseif ($name === 'rPh') {
+                            $inPhonetic = false;
+                        } elseif ($name === 'si') {
+                            $sharedStrings[] = $siBuf;
+                            $inSi = false;
                         }
                     }
                 }
+                $reader->close();
+                return $sharedStrings;
+            }
+        }
 
-                $sheetXml = $zip->getFromName('xl/worksheets/sheet1.xml');
-                if ($sheetXml !== false) {
-                    $xml = simplexml_load_string($sheetXml);
-                    if ($xml && isset($xml->sheetData->row)) {
-                        foreach ($xml->sheetData->row as $row) {
+        $xml = @simplexml_load_file($xmlPath);
+        if ($xml && isset($xml->si)) {
+            foreach ($xml->si as $si) {
+                if (isset($si->t)) {
+                    $sharedStrings[] = (string)$si->t;
+                } elseif (isset($si->r)) {
+                    $text = '';
+                    foreach ($si->r as $r) {
+                        $text .= (string)$r->t;
+                    }
+                    $sharedStrings[] = $text;
+                } else {
+                    $sharedStrings[] = '';
+                }
+            }
+        }
+
+        return $sharedStrings;
+    }
+
+    private function readSheetRowsStreaming(string $xmlPath, array $sharedStrings): array
+    {
+        $rows = [];
+        if (class_exists(\XMLReader::class)) {
+            $reader = new \XMLReader();
+            if ($reader->open($xmlPath)) {
+                $rowData = [];
+                $inRow = false;
+                $inCell = false;
+                $inTargetText = false;
+                $cellType = '';
+                $colIdx = 0;
+                $nextColIdx = 0;
+                $valBuf = '';
+
+                while ($reader->read()) {
+                    $type = $reader->nodeType;
+                    $name = $reader->localName;
+
+                    if ($type === \XMLReader::ELEMENT) {
+                        if ($name === 'row') {
                             $rowData = [];
-                            foreach ($row->c as $cell) {
-                                $attr = $cell->attributes();
-                                $cellRef = (string)$attr['r'];
-                                preg_match('/^([A-Z]+)(\d+)$/i', $cellRef, $matches);
-                                $colLetters = $matches[1] ?? 'A';
-
-                                $colIdx = 0;
-                                for ($i = 0; $i < strlen($colLetters); $i++) {
-                                    $colIdx = $colIdx * 26 + (ord(strtoupper($colLetters[$i])) - 64);
-                                }
-                                $colIdx -= 1;
-
-                                $type = (string)($attr['t'] ?? '');
-                                $val = '';
-                                if ($type === 's') {
-                                    $ssIdx = (int)$cell->v;
-                                    $val = $sharedStrings[$ssIdx] ?? '';
-                                } elseif ($type === 'inlineStr' && isset($cell->is->t)) {
-                                    $val = (string)$cell->is->t;
-                                } else {
-                                    $val = (string)($cell->v ?? '');
-                                }
-
-                                $rowData[$colIdx] = trim($val);
+                            $nextColIdx = 0;
+                            $inRow = !$reader->isEmptyElement;
+                        } elseif ($inRow && $name === 'c') {
+                            $cellRef = (string)($reader->getAttribute('r') ?? '');
+                            $cellType = (string)($reader->getAttribute('t') ?? '');
+                            if ($cellRef !== '' && preg_match('/^([A-Z]+)\d+$/i', $cellRef, $matches)) {
+                                $colIdx = $this->columnLettersToIndex($matches[1]);
+                            } else {
+                                $colIdx = $nextColIdx;
                             }
-
+                            $nextColIdx = $colIdx + 1;
+                            $valBuf = '';
+                            $inTargetText = false;
+                            $inCell = !$reader->isEmptyElement;
+                        } elseif ($inCell) {
+                            if (($name === 'v' && $cellType !== 'inlineStr') || ($name === 't' && $cellType === 'inlineStr')) {
+                                $inTargetText = !$reader->isEmptyElement;
+                            }
+                        }
+                    } elseif ($inCell && $inTargetText && in_array($type, [\XMLReader::TEXT, \XMLReader::CDATA, \XMLReader::SIGNIFICANT_WHITESPACE], true)) {
+                        $valBuf .= $reader->value;
+                    } elseif ($type === \XMLReader::END_ELEMENT) {
+                        if ($name === 'v' || $name === 't') {
+                            $inTargetText = false;
+                        } elseif ($inCell && $name === 'c') {
+                            $val = ($cellType === 's' && $valBuf !== '')
+                                ? ($sharedStrings[(int)$valBuf] ?? '')
+                                : $valBuf;
+                            $val = trim($val);
+                            if ($val !== '') {
+                                $rowData[$colIdx] = $val;
+                            }
+                            $inCell = false;
+                        } elseif ($inRow && $name === 'row') {
                             if (!empty($rowData)) {
                                 $maxCol = max(array_keys($rowData));
                                 $fullRow = [];
                                 for ($c = 0; $c <= $maxCol; $c++) {
                                     $fullRow[$c] = $rowData[$c] ?? '';
                                 }
-                                if (!empty(array_filter($fullRow, fn($v) => trim($v) !== ''))) {
-                                    $rows[] = $fullRow;
-                                }
+                                $rows[] = $fullRow;
                             }
+                            $inRow = false;
                         }
                     }
                 }
-                $zip->close();
+                $reader->close();
+                return $rows;
+            }
+        }
+
+        $xml = @simplexml_load_file($xmlPath);
+        if ($xml && isset($xml->sheetData->row)) {
+            foreach ($xml->sheetData->row as $row) {
+                $rowData = [];
+                foreach ($row->c as $cell) {
+                    $attr = $cell->attributes();
+                    $cellRef = (string)$attr['r'];
+                    preg_match('/^([A-Z]+)(\d+)$/i', $cellRef, $matches);
+                    $colIdx = $this->columnLettersToIndex($matches[1] ?? 'A');
+
+                    $type = (string)($attr['t'] ?? '');
+                    if ($type === 's') {
+                        $val = $sharedStrings[(int)$cell->v] ?? '';
+                    } elseif ($type === 'inlineStr' && isset($cell->is->t)) {
+                        $val = (string)$cell->is->t;
+                    } else {
+                        $val = (string)($cell->v ?? '');
+                    }
+
+                    $val = trim($val);
+                    if ($val !== '') {
+                        $rowData[$colIdx] = $val;
+                    }
+                }
+
+                if (!empty($rowData)) {
+                    $maxCol = max(array_keys($rowData));
+                    $fullRow = [];
+                    for ($c = 0; $c <= $maxCol; $c++) {
+                        $fullRow[$c] = $rowData[$c] ?? '';
+                    }
+                    $rows[] = $fullRow;
+                }
             }
         }
 
         return $rows;
+    }
+
+    private function columnLettersToIndex(string $colLetters): int
+    {
+        $colIdx = 0;
+        $len = strlen($colLetters);
+        for ($i = 0; $i < $len; $i++) {
+            $colIdx = $colIdx * 26 + (ord(strtoupper($colLetters[$i])) - 64);
+        }
+        return max(0, $colIdx - 1);
     }
 }

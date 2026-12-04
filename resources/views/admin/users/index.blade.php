@@ -586,7 +586,7 @@
 <!-- ==================================================== -->
 @if($currentRole === 'umkm')
 <div id="importModal" class="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 backdrop-blur-xs p-4 hidden">
-    <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col">
+    <div class="bg-white rounded-3xl max-w-lg w-full max-h-[92vh] shadow-2xl border border-slate-200 overflow-hidden transform transition-all flex flex-col">
         <div class="p-5 sm:p-6 border-b border-slate-100 flex items-center justify-between shrink-0">
             <div class="flex items-center gap-3">
                 <div class="w-10 h-10 rounded-2xl bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold">
@@ -605,109 +605,15 @@
         <form action="{{ route('admin.users.import') }}" method="POST" enctype="multipart/form-data" class="p-5 sm:p-6 space-y-4 overflow-y-auto">
             @csrf
 
-            <!-- Step Guidance -->
-            <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-2xl p-4 text-xs text-emerald-950 space-y-3">
-                <div class="flex items-center justify-between flex-wrap gap-2">
-                    <p class="font-extrabold flex items-center gap-1.5 text-emerald-900 text-xs sm:text-sm">
-                        <svg class="w-4 h-4 text-emerald-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                        Daftar Kolom Template Excel Resmi:
-                    </p>
-                    <a href="{{ route('admin.users.template') }}" class="inline-flex items-center gap-1 px-2.5 py-1 text-[11px] font-bold text-emerald-800 bg-emerald-100 hover:bg-emerald-200 rounded-lg transition-colors border border-emerald-300">
-                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
-                        <span>Unduh File Template (.XLSX)</span>
-                    </a>
-                </div>
-
-                <!-- Tabel Panduan Kolom yang Jelas -->
-                <div class="overflow-x-auto rounded-xl border border-emerald-200 bg-white shadow-2xs">
-                    <table class="w-full text-left text-[11px] border-collapse">
-                        <thead class="bg-emerald-100/70 text-emerald-900 font-bold text-[10px] uppercase tracking-wider">
-                            <tr>
-                                <th class="px-2.5 py-1.5 border-b border-emerald-200">Nama Kolom di Template</th>
-                                <th class="px-2 py-1.5 border-b border-emerald-200 text-center">Status</th>
-                                <th class="px-2.5 py-1.5 border-b border-emerald-200">Penjelasan & Format</th>
-                            </tr>
-                        </thead>
-                        <tbody class="divide-y divide-emerald-100 text-slate-700">
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">nama_pemilik</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nama lengkap pelaku UMKM (cth: <em>Budi Santoso</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">email</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Email login akun (otomatis dibuatkan sistem jika dikosongkan)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">password</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Kata sandi akun (default: <em>PojokUmkm2026!</em> jika kosong)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">gender</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Jenis kelamin: isi dengan <strong>L</strong> (Laki-laki) atau <strong>P</strong> (Perempuan)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">nama_usaha</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-extrabold bg-red-100 text-red-700">Wajib</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nama toko atau brand UMKM (cth: <em>Mete Berkah Wonogiri</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">no_whatsapp</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800">Dianjurkan</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nomor kontak WhatsApp aktif (cth: <em>081234567890</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">kecamatan</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-amber-100 text-amber-800">Dianjurkan</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Kecamatan di Kabupaten Wonogiri (cth: <em>Wonogiri</em>, <em>Baturetno</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">desa</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nama kelurahan atau desa lokasi usaha (cth: <em>Giriwono</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">alamat</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Alamat lengkap fisik toko / tempat produksi</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">kategori_produk</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Kategori usaha (cth: <em>Makanan & Minuman</em>, <em>Kerajinan</em>, <em>Batik/Fashion</em>)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">NIB</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nomor Induk Berusaha 13 digit dari sistem OSS</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">P-IRT</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Izin Pangan Industri Rumah Tangga (khusus produk makanan/minuman)</td>
-                            </tr>
-                            <tr>
-                                <td class="px-2.5 py-1.5 font-bold font-mono text-slate-900 whitespace-nowrap">Sertifikat Halal</td>
-                                <td class="px-2 py-1.5 text-center whitespace-nowrap"><span class="px-1.5 py-0.5 rounded text-[9px] font-semibold bg-slate-100 text-slate-600">Opsional</span></td>
-                                <td class="px-2.5 py-1.5 text-slate-600">Nomor sertifikat halal resmi dari BPJPH / Kemenag</td>
-                            </tr>
-                        </tbody>
-                    </table>
-                </div>
-
-                <p class="text-[10px] text-emerald-800">
-                    * Sistem secara otomatis mengabaikan baris contoh bawaan template dan mendeteksi data yang sudah pernah terdaftar (duplikat).
-                </p>
-            </div>
-
             <!-- Upload Field -->
             <div>
                 <label class="block text-xs font-bold text-slate-700 mb-1.5">Pilih File Spreadsheet (.xlsx / .csv)</label>
-                <input type="file" name="file" accept=".xlsx,.csv,.txt" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 p-3">
-                <p class="text-[10px] text-slate-400 mt-1">Maksimal ukuran file: 5MB.</p>
+                <input id="import_file_input" type="file" name="file" accept=".xlsx,.csv,.txt" onchange="validateImportFileSize(this)" required class="w-full text-xs text-slate-600 file:mr-3 file:py-2.5 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-100 file:text-emerald-800 hover:file:bg-emerald-200 cursor-pointer border-2 border-dashed border-slate-300 rounded-2xl bg-slate-50 p-3">
+                <p class="text-[10px] text-slate-400 mt-1">Maksimal ukuran file: 20MB.</p>
+                <p id="import_file_error" class="hidden text-[11px] text-red-600 font-semibold mt-1"></p>
+                @error('file')
+                    <p class="text-[11px] text-red-600 font-semibold mt-1">{{ $message }}</p>
+                @enderror
             </div>
 
             <div class="flex items-center justify-end gap-2.5 pt-2">
@@ -1024,6 +930,41 @@ function openImportModal() {
 function closeImportModal() {
     const modal = document.getElementById('importModal');
     if (modal) modal.classList.add('hidden');
+    const errorEl = document.getElementById('import_file_error');
+    if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+    }
+}
+function validateImportFileSize(input) {
+    const errorEl = document.getElementById('import_file_error');
+    if (errorEl) {
+        errorEl.textContent = '';
+        errorEl.classList.add('hidden');
+    }
+    const file = input && input.files ? input.files[0] : null;
+    if (!file) return;
+
+    const maxBytes = 20 * 1024 * 1024;
+    if (file.size > maxBytes) {
+        const sizeMb = (file.size / (1024 * 1024)).toFixed(2);
+        const msg = `Ukuran file (${sizeMb} MB) melebihi batas maksimal 20MB.`;
+        input.value = '';
+        if (errorEl) {
+            errorEl.textContent = msg;
+            errorEl.classList.remove('hidden');
+        }
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Ukuran File Terlalu Besar',
+                text: msg,
+                confirmButtonColor: '#059669'
+            });
+        } else {
+            alert(msg);
+        }
+    }
 }
 
 // Modal Reset Sandi
@@ -1103,6 +1044,10 @@ function confirmDeleteUser(userId, userName, scope = 'umkm', hasOtherRole = fals
 if (window.location.hash === '#modal-import') {
     openImportModal();
 }
+
+@if($errors->has('file'))
+    openImportModal();
+@endif
 
 @if($currentRole === 'admin' && $errors->hasAny(['name', 'email', 'password']))
     openAddAdminModal();

@@ -6,6 +6,7 @@ use App\Models\User\Product;
 use App\Models\User\UmkmProfile;
 use App\Models\User\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -547,5 +548,198 @@ class MultiRoleAdminTest extends TestCase
             ->assertSessionHas('success');
         $this->assertNull(User::find($pureUmkm->id));
         $this->assertNull(UmkmProfile::find($umkm->id));
+    }
+
+    public function test_admin_can_import_xlsx_with_streaming_parser_and_skips_duplicates(): void
+    {
+        $admin = $this->createPrimaryAdmin();
+
+        User::create([
+            'name' => 'Existing Owner',
+            'email' => 'existing@wonogiri.id',
+            'password' => Hash::make('Existing123!'),
+            'role' => 'umkm',
+            'is_admin' => false,
+        ]);
+
+        $tmpPath = sys_get_temp_dir() . DIRECTORY_SEPARATOR . 'test_import_' . uniqid() . '.xlsx';
+
+        try {
+            $zip = new \ZipArchive();
+            $this->assertTrue($zip->open($tmpPath, \ZipArchive::CREATE | \ZipArchive::OVERWRITE) === true);
+
+            $zip->addFromString('[Content_Types].xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/>
+  <Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>
+  <Override PartName="/xl/sharedStrings.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sharedStrings+xml"/>
+</Types>');
+            $zip->addFromString('_rels/.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/>
+</Relationships>');
+            $zip->addFromString('xl/_rels/workbook.xml.rels', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/>
+  <Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/sharedStrings" Target="sharedStrings.xml"/>
+</Relationships>');
+            $zip->addFromString('xl/workbook.xml', '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+  <sheets><sheet name="Sheet1" sheetId="1" r:id="rId1"/></sheets>
+</workbook>');
+
+            $shared = [
+                'nama_pemilik', 'email', 'password', 'gender', 'nama_usaha', 'no_whatsapp', 'kecamatan', 'desa',
+                'Siti Aminah', 'siti@wonogiri.id', 'P', 'Keripik Tempe Siti', '081234567801', 'Wonogiri', 'Giriwono',
+                'Agus Pratama', 'agus@wonogiri.id', 'L', 'Kopi Agus', '081234567803', 'Ngadirojo', 'Kasihan',
+                'Existing Owner', 'existing@wonogiri.id', 'Toko Existing',
+            ];
+            $sstXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?><sst xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">';
+            foreach ($shared as $str) {
+                $sstXml .= '<si><t>' . htmlspecialchars($str, ENT_XML1, 'UTF-8') . '</t></si>';
+            }
+            $sstXml .= '</sst>';
+            $zip->addFromString('xl/sharedStrings.xml', $sstXml);
+
+            $idx = array_flip($shared);
+            $sheetXml = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><sheetData>
+  <row r="1">
+    <c r="A1" t="s"><v>' . $idx['nama_pemilik'] . '</v></c>
+    <c r="B1" t="s"><v>' . $idx['email'] . '</v></c>
+    <c r="C1" t="s"><v>' . $idx['password'] . '</v></c>
+    <c r="D1" t="s"><v>' . $idx['gender'] . '</v></c>
+    <c r="E1" t="s"><v>' . $idx['nama_usaha'] . '</v></c>
+    <c r="F1" t="s"><v>' . $idx['no_whatsapp'] . '</v></c>
+    <c r="G1" t="s"><v>' . $idx['kecamatan'] . '</v></c>
+    <c r="H1" t="s"><v>' . $idx['desa'] . '</v></c>
+  </row>
+  <row r="2">
+    <c r="A2" t="s"><v>' . $idx['Siti Aminah'] . '</v></c>
+    <c r="B2" t="s"><v>' . $idx['siti@wonogiri.id'] . '</v></c>
+    <c r="D2" t="s"><v>' . $idx['P'] . '</v></c>
+    <c r="E2" t="s"><v>' . $idx['Keripik Tempe Siti'] . '</v></c>
+    <c r="F2" t="s"><v>' . $idx['081234567801'] . '</v></c>
+    <c r="G2" t="s"><v>' . $idx['Wonogiri'] . '</v></c>
+    <c r="H2" t="s"><v>' . $idx['Giriwono'] . '</v></c>
+  </row>
+  <row r="3">
+    <c r="A3" t="inlineStr"><is><t>Dewi Lestari</t></is></c>
+    <c r="B3" t="inlineStr"><is><t>dewi@wonogiri.id</t></is></c>
+    <c r="C3" t="inlineStr"><is><t>Rahasia123!</t></is></c>
+    <c r="D3" t="inlineStr"><is><t>P</t></is></c>
+    <c r="E3" t="inlineStr"><is><t>Batik Dewi</t></is></c>
+    <c r="F3" t="inlineStr"><is><t>081234567802</t></is></c>
+    <c r="G3" t="inlineStr"><is><t>Selogiri</t></is></c>
+    <c r="H3" t="inlineStr"><is><t>Kaliancar</t></is></c>
+  </row>
+  <row r="4">
+    <c r="A4" t="s"><v>' . $idx['Agus Pratama'] . '</v></c>
+    <c r="B4" t="s"><v>' . $idx['agus@wonogiri.id'] . '</v></c>
+    <c r="D4" t="s"><v>' . $idx['L'] . '</v></c>
+    <c r="E4" t="s"><v>' . $idx['Kopi Agus'] . '</v></c>
+    <c r="F4" t="s"><v>' . $idx['081234567803'] . '</v></c>
+    <c r="G4" t="s"><v>' . $idx['Ngadirojo'] . '</v></c>
+    <c r="H4" t="s"><v>' . $idx['Kasihan'] . '</v></c>
+  </row>
+  <row r="5">
+    <c r="A5" t="s"><v>' . $idx['Siti Aminah'] . '</v></c>
+    <c r="B5" t="s"><v>' . $idx['siti@wonogiri.id'] . '</v></c>
+    <c r="D5" t="s"><v>' . $idx['P'] . '</v></c>
+    <c r="E5" t="s"><v>' . $idx['Keripik Tempe Siti'] . '</v></c>
+  </row>
+  <row r="6">
+    <c r="A6" t="s"><v>' . $idx['Existing Owner'] . '</v></c>
+    <c r="B6" t="s"><v>' . $idx['existing@wonogiri.id'] . '</v></c>
+    <c r="D6" t="s"><v>' . $idx['L'] . '</v></c>
+    <c r="E6" t="s"><v>' . $idx['Toko Existing'] . '</v></c>
+  </row>
+</sheetData></worksheet>';
+            $zip->addFromString('xl/worksheets/sheet1.xml', $sheetXml);
+            $zip->close();
+
+            $uploaded = new UploadedFile(
+                $tmpPath,
+                'data_umkm.xlsx',
+                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                null,
+                true
+            );
+
+            $response = $this->actingAs($admin)->post(route('admin.users.import'), [
+                'file' => $uploaded,
+            ]);
+
+            $response->assertRedirect()->assertSessionHas('warning');
+            $importResult = session('import_result');
+            $this->assertIsArray($importResult);
+            $this->assertSame('partial', $importResult['status']);
+            $this->assertSame(3, $importResult['imported']);
+            $this->assertSame(2, $importResult['skipped']);
+
+            $siti = User::where('email', 'siti@wonogiri.id')->firstOrFail();
+            $dewi = User::where('email', 'dewi@wonogiri.id')->firstOrFail();
+            $agus = User::where('email', 'agus@wonogiri.id')->firstOrFail();
+
+            $this->assertTrue(Hash::check('PojokUmkm2026!', $siti->password));
+            $this->assertTrue(Hash::check('PojokUmkm2026!', $agus->password));
+            $this->assertTrue(Hash::check('Rahasia123!', $dewi->password));
+
+            $this->assertEquals(1, User::where('email', 'siti@wonogiri.id')->count());
+            $this->assertEquals(1, User::where('email', 'existing@wonogiri.id')->count());
+            $this->assertDatabaseHas('umkm_profiles', ['user_id' => $dewi->id, 'business_name' => 'Batik Dewi']);
+        } finally {
+            @unlink($tmpPath);
+        }
+    }
+
+    public function test_import_excel_accepts_files_over_5mb_up_to_20mb_and_rejects_oversized_files(): void
+    {
+        $admin = $this->createPrimaryAdmin();
+
+        $csvHeader = "nama_pemilik,email,password,gender,nama_usaha,no_whatsapp,kecamatan,desa\n";
+        $csvRow = "Rina Sari,rina.csv@wonogiri.id,CsvPass123!,P,Bakso Rina,081234567899,Wonogiri,Giritirto\n";
+        $blankPadding = str_repeat(str_repeat(' ', 65536) . "\n", 100);
+        $overFiveMbCsv = UploadedFile::fake()->createWithContent('umkm_6mb.csv', $csvHeader . $csvRow . $blankPadding);
+
+        $this->assertGreaterThan(5 * 1024 * 1024, $overFiveMbCsv->getSize());
+
+        $okResponse = $this->actingAs($admin)->post(route('admin.users.import'), [
+            'file' => $overFiveMbCsv,
+        ]);
+
+        $okResponse->assertRedirect()
+            ->assertSessionDoesntHaveErrors(['file'])
+            ->assertSessionHas('success');
+
+        $rina = User::where('email', 'rina.csv@wonogiri.id')->firstOrFail();
+        $this->assertTrue(Hash::check('CsvPass123!', $rina->password));
+
+        $tooLargeFile = UploadedFile::fake()->create(
+            'kebesaran.xlsx',
+            21000,
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+        );
+
+        $failResponse = $this->actingAs($admin)->post(route('admin.users.import'), [
+            'file' => $tooLargeFile,
+        ]);
+
+        $failResponse->assertSessionHasErrors(['file']);
+    }
+
+    public function test_umkm_import_modal_shows_upload_only_without_column_guide_table(): void
+    {
+        $admin = $this->createPrimaryAdmin();
+
+        $response = $this->actingAs($admin)->get(route('admin.users.index', ['role' => 'umkm']));
+
+        $response->assertOk()
+            ->assertSee('Import Akun & Toko UMKM dari Excel', false)
+            ->assertSee('Pilih File Spreadsheet (.xlsx / .csv)', false)
+            ->assertSee('Maksimal ukuran file: 20MB.', false)
+            ->assertDontSee('Daftar Kolom Template Excel Resmi', false);
     }
 }
