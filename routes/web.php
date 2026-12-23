@@ -7,6 +7,7 @@ use App\Http\Controllers\User\StoreController;
 use App\Http\Controllers\Admin\AdminController;
 use App\Http\Controllers\User\PublicController;
 use App\Http\Controllers\User\GuideController;
+use App\Http\Controllers\User\StatistikController;
 
 Route::get('/', [PublicController::class, 'welcome'])->name('home');
 
@@ -20,6 +21,7 @@ Route::get('/direktori-umkm', function() { return redirect()->route('direktori')
 Route::get('/api/peta-umkm', [PublicController::class, 'getMapUmkmData'])->name('api.peta.umkm');
 Route::get('/informasi', [PublicController::class, 'informasi'])->name('informasi');
 Route::get('/informasi/{id}', [PublicController::class, 'showNews'])->name('informasi.show');
+Route::get('/statistik', [StatistikController::class, 'index'])->name('statistik');
 
 // Info & Panduan Publik (User Guide & Legalitas)
 Route::get('/panduan', [GuideController::class, 'index'])->name('panduan');

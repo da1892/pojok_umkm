@@ -192,12 +192,11 @@
         <!-- Produk Unggulan -->
         @php
             if (!isset($featuredProducts)) {
-                // Ambil produk yang diaktifkan sebagai Unggulan oleh Admin (dibatasi 10 produk)
+                // Ambil seluruh produk yang diaktifkan sebagai Unggulan oleh Admin (tanpa batasan jumlah)
                 $featuredProducts = \App\Models\User\Product::with('umkmProfile')
                     ->where('status', 'verified')
                     ->where('is_featured', true)
                     ->latest('updated_at')
-                    ->take(10)
                     ->get();
             }
         @endphp
@@ -225,10 +224,10 @@
                 </a>
             </div>
 
-            <!-- Product Cards Grid: Tampilan & Ukuran Card Identik dengan Berita & Kegiatan (5 Kolom x 2 Baris = Maks. 10 Produk) -->
+            <!-- Product Cards Grid: Tampilan & Ukuran Card Identik dengan Berita & Kegiatan (Tanpa Batasan Jumlah Produk Unggulan) -->
             @if($featuredProducts->count() > 0)
             <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-2.5 sm:gap-3">
-                @foreach ($featuredProducts->take(10) as $product)
+                @foreach ($featuredProducts as $product)
                 <div class="bg-white rounded-2xl overflow-hidden shadow-2xs hover:shadow-lg border border-slate-200/90 hover:-translate-y-1 transition-all duration-300 flex flex-col justify-between group">
                     <a href="{{ route('katalog.show', $product->id) }}" class="block flex-1">
                         <!-- Thumbnail Image Container (Sama persis ukuran Berita: h-28 sm:h-32) -->
@@ -624,6 +623,14 @@
                 </div>
             </div>
 
+        </div>
+
+        <div class="mt-6 flex justify-center">
+            <a href="{{ route('statistik') }}" class="inline-flex items-center gap-2.5 px-6 py-3 rounded-xl bg-[#800000] hover:bg-[#600000] text-white text-xs sm:text-sm font-bold shadow-md hover:shadow-lg transition-all">
+                <svg class="w-4 h-4 text-amber-300" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <span>Lihat Statistik &amp; Basis Data Pelaku Usaha Lengkap</span>
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14 5l7 7m0 0l-7 7m7-7H3"/></svg>
+            </a>
         </div>
 
         <!-- ============================================================== -->

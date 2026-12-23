@@ -303,7 +303,7 @@ class AdminController extends Controller
 
         $products = $query->paginate(10)->withQueryString();
 
-        // Peta ID UMKM ke daftar Nama Produk Unggulan aktifnya (Maksimal 2 Produk per UMKM)
+        // Peta ID UMKM ke daftar Nama Produk Unggulan aktifnya (tanpa batasan jumlah)
         $featuredByUmkm = Product::where('is_featured', true)
             ->whereNotNull('umkm_profile_id')
             ->select('id', 'name', 'umkm_profile_id')
