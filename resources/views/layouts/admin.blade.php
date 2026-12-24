@@ -1261,6 +1261,7 @@
             });
         })();
     </script>
+    @include('layouts.file_upload_guard')
     @stack('scripts')
 </body>
 </html>

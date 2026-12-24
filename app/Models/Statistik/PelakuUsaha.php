@@ -2,17 +2,12 @@
 
 namespace App\Models\Statistik;
 
-use App\Models\User\UmkmProfile;
-use Illuminate\Database\Eloquent\Model;
-
-class PelakuUsaha extends Model
+class PelakuUsaha extends StatistikModel
 {
-    protected $connection = 'statistik_pojok_umkm';
-    protected $table = 'pelaku_usaha';
+    protected string $statistikTable = 'pelaku_usaha';
     protected $primaryKey = 'nib';
     public $incrementing = false;
     protected $keyType = 'string';
-    public $timestamps = false;
 
     protected $fillable = [
         'nib',
@@ -26,7 +21,7 @@ class PelakuUsaha extends Model
         'kode_kategori',
     ];
 
-    public function kategori()
+    public function kategoriUsaha()
     {
         return $this->belongsTo(KategoriUsaha::class, 'kode_kategori', 'kode_kategori');
     }
@@ -49,13 +44,5 @@ class PelakuUsaha extends Model
     public function tenagaKerja()
     {
         return $this->hasMany(TenagaKerja::class, 'nib', 'nib');
-    }
-
-    /**
-     * Penghubung ke tabel umkm_profiles di database utama Pojok UMKM melalui NIB.
-     */
-    public function umkmProfile()
-    {
-        return $this->hasOne(UmkmProfile::class, 'nib', 'nib');
     }
 }

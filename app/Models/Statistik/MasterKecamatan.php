@@ -2,16 +2,12 @@
 
 namespace App\Models\Statistik;
 
-use Illuminate\Database\Eloquent\Model;
-
-class MasterKecamatan extends Model
+class MasterKecamatan extends StatistikModel
 {
-    protected $connection = 'statistik_pojok_umkm';
-    protected $table = 'master_kecamatan';
+    protected string $statistikTable = 'master_kecamatan';
     protected $primaryKey = 'kode';
     public $incrementing = false;
     protected $keyType = 'string';
-    public $timestamps = false;
 
     protected $fillable = [
         'kode',

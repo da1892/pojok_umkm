@@ -2,19 +2,21 @@
 
 namespace App\Models\Statistik;
 
-use Illuminate\Database\Eloquent\Model;
-
-class TenagaKerja extends Model
+class TenagaKerja extends StatistikModel
 {
-    protected $connection = 'statistik_pojok_umkm';
-    protected $table = 'tenaga_kerja';
+    protected string $statistikTable = 'tenaga_kerja';
     protected $primaryKey = 'id_tenaga_kerja';
-    public $timestamps = false;
 
     protected $fillable = [
+        'id_tenaga_kerja',
         'nib',
         'jumlah_tenaga_kerja',
         'tahun_pencatatan',
+    ];
+
+    protected $casts = [
+        'jumlah_tenaga_kerja' => 'integer',
+        'tahun_pencatatan' => 'integer',
     ];
 
     public function pelakuUsaha()

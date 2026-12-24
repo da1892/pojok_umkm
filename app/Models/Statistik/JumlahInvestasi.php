@@ -2,19 +2,21 @@
 
 namespace App\Models\Statistik;
 
-use Illuminate\Database\Eloquent\Model;
-
-class JumlahInvestasi extends Model
+class JumlahInvestasi extends StatistikModel
 {
-    protected $connection = 'statistik_pojok_umkm';
-    protected $table = 'jumlah_investasi';
+    protected string $statistikTable = 'jumlah_investasi';
     protected $primaryKey = 'id_investasi';
-    public $timestamps = false;
 
     protected $fillable = [
+        'id_investasi',
         'nib',
         'nilai_investasi',
         'tahun_pencatatan',
+    ];
+
+    protected $casts = [
+        'nilai_investasi' => 'integer',
+        'tahun_pencatatan' => 'integer',
     ];
 
     public function pelakuUsaha()

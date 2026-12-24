@@ -16,5 +16,11 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
-        //
+        $exceptions->render(function (\Illuminate\Http\Exceptions\PostTooLargeException $e, \Illuminate\Http\Request $request) {
+            $msg = 'Ukuran file yang diunggah melebihi batas maksimal server (Maks. 5MB untuk foto/dokumen, atau 20MB untuk file import Excel).';
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $msg], 413);
+            }
+            return back()->with('error', $msg);
+        });
     })->create();
