@@ -182,7 +182,7 @@
                     <span class="w-7 h-7 rounded-xl bg-slate-100 text-slate-700 font-black flex items-center justify-center text-xs">4</span>
                     <div>
                         <h3 class="text-sm sm:text-base font-extrabold text-slate-900">Legalitas & Deskripsi Usaha (Opsional)</h3>
-                        <p class="text-[11px] text-slate-400">Dapat dilengkapi nanti bila pelaku usaha belum memiliki perizinan.</p>
+                        <p class="text-[11px] text-slate-400">Dapat dilengkapi nanti bila usaha belum memiliki perizinan.</p>
                     </div>
                 </div>
 

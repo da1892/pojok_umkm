@@ -873,4 +873,141 @@ class PublicController extends Controller
         return redirect()->route('konsultasi.cek', ['ticket_id' => $ticket_id])
             ->with('success', 'Alhamdulillah! Sesi konsultasi tiket #' . $ticket_id . ' telah berhasil diselesaikan dengan baik. Terima kasih atas apresiasi dan penilaian Anda!');
     }
+
+    /**
+     * Halaman khusus Statistik & Data Usaha Kabupaten Wonogiri (dari koneksi statistik_pojok_umkm).
+     */
+    public function statistik(Request $request)
+    {
+        $connName = 'statistik_pojok_umkm';
+
+        try {
+            $summary = Cache::remember('public_statistik_pelaku_usaha_summary', 300, function () use ($connName) {
+                $conn = DB::connection($connName);
+
+                $totalPelakuUsaha = (int) $conn->table('pelaku_usaha')->count();
+                $totalKecamatan = (int) $conn->table('master_kecamatan')->count();
+                $totalDesa = (int) $conn->table('master_desa')->count();
+                $totalTenagaKerja = (int) ($conn->table('tenaga_kerja')->sum('jumlah_tenaga_kerja') ?? 0);
+                $totalInvestasi = (float) ($conn->table('jumlah_investasi')->sum('nilai_investasi') ?? 0);
+
+                $perKategori = $conn->table('kategori_usaha as k')
+                    ->leftJoin('pelaku_usaha as p', 'p.kode_kategori', '=', 'k.kode_kategori')
+                    ->select(
+                        'k.kode_kategori',
+                        'k.nama_kategori',
+                        'k.keterangan',
+                        DB::raw('COUNT(p.nib) as total')
+                    )
+                    ->groupBy('k.kode_kategori', 'k.nama_kategori', 'k.keterangan')
+                    ->orderByDesc('total')
+                    ->get();
+
+                $kecamatanList = $conn->table('master_kecamatan')
+                    ->select('kode', 'nama')
+                    ->orderBy('nama')
+                    ->get();
+
+                $kategoriList = $conn->table('kategori_usaha')
+                    ->select('kode_kategori', 'nama_kategori')
+                    ->orderBy('nama_kategori')
+                    ->get();
+
+                return compact(
+                    'totalPelakuUsaha',
+                    'totalKecamatan',
+                    'totalDesa',
+                    'totalTenagaKerja',
+                    'totalInvestasi',
+                    'perKategori',
+                    'kecamatanList',
+                    'kategoriList'
+                );
+            });
+
+            $invSub = DB::connection($connName)->table('jumlah_investasi')
+                ->select('nib', DB::raw('SUM(nilai_investasi) as total_investasi'))
+                ->groupBy('nib');
+
+            $tkSub = DB::connection($connName)->table('tenaga_kerja')
+                ->select('nib', DB::raw('SUM(jumlah_tenaga_kerja) as total_tenaga_kerja'))
+                ->groupBy('nib');
+
+            $query = DB::connection($connName)->table('pelaku_usaha as p')
+                ->leftJoin('kategori_usaha as k', 'k.kode_kategori', '=', 'p.kode_kategori')
+                ->leftJoin('master_kecamatan as kec', 'kec.kode', '=', 'p.kode_kecamatan')
+                ->leftJoin('master_desa as ds', 'ds.kode', '=', 'p.kode_desa')
+                ->leftJoinSub($invSub, 'inv', fn($join) => $join->on('inv.nib', '=', 'p.nib'))
+                ->leftJoinSub($tkSub, 'tk', fn($join) => $join->on('tk.nib', '=', 'p.nib'))
+                ->select(
+                    'p.nib',
+                    'p.nama_pemilik',
+                    'p.nama_perusahaan',
+                    'p.alamat',
+                    'p.kbli',
+                    'p.jenis_usaha',
+                    'p.kode_kategori',
+                    'p.kode_kecamatan',
+                    'p.kode_desa',
+                    'k.nama_kategori',
+                    'kec.nama as nama_kecamatan',
+                    'ds.nama as nama_desa',
+                    DB::raw('COALESCE(inv.total_investasi, 0) as nilai_investasi'),
+                    DB::raw('COALESCE(tk.total_tenaga_kerja, 0) as jumlah_tenaga_kerja')
+                );
+
+            $search = trim((string) $request->input('q', ''));
+            if ($search !== '') {
+                $likeOp = DB::connection($connName)->getDriverName() === 'pgsql' ? 'ILIKE' : 'LIKE';
+                $term = '%' . $search . '%';
+                $query->where(function ($sub) use ($likeOp, $term) {
+                    $sub->where('p.nib', $likeOp, $term)
+                        ->orWhere('p.nama_perusahaan', $likeOp, $term)
+                        ->orWhere('p.nama_pemilik', $likeOp, $term)
+                        ->orWhere('p.jenis_usaha', $likeOp, $term)
+                        ->orWhere('p.kbli', $likeOp, $term)
+                        ->orWhere('p.alamat', $likeOp, $term);
+                });
+            }
+
+            $selectedKecamatan = trim((string) $request->input('kecamatan', ''));
+            if ($selectedKecamatan !== '') {
+                $query->where('p.kode_kecamatan', $selectedKecamatan);
+            }
+
+            $selectedKategori = trim((string) $request->input('kategori', ''));
+            if ($selectedKategori !== '') {
+                $query->where('p.kode_kategori', $selectedKategori);
+            }
+
+            $pelakuUsaha = $query
+                ->orderBy('p.nama_perusahaan')
+                ->paginate(20)
+                ->withQueryString();
+
+            return view('user.statistik', array_merge($summary, [
+                'pelakuUsaha' => $pelakuUsaha,
+                'search' => $search,
+                'selectedKecamatan' => $selectedKecamatan,
+                'selectedKategori' => $selectedKategori,
+                'dbError' => null,
+            ]));
+        } catch (\Throwable $e) {
+            return view('user.statistik', [
+                'totalPelakuUsaha' => 0,
+                'totalKecamatan' => 25,
+                'totalDesa' => 294,
+                'totalTenagaKerja' => 0,
+                'totalInvestasi' => 0,
+                'perKategori' => collect(),
+                'kecamatanList' => collect(),
+                'kategoriList' => collect(),
+                'pelakuUsaha' => new \Illuminate\Pagination\LengthAwarePaginator([], 0, 20),
+                'search' => trim((string) $request->input('q', '')),
+                'selectedKecamatan' => '',
+                'selectedKategori' => '',
+                'dbError' => 'Data statistik usaha belum tersedia pada koneksi saat ini.',
+            ]);
+        }
+    }
 }

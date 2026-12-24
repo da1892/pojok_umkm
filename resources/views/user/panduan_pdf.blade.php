@@ -257,7 +257,7 @@
     <!-- JUDUL DOKUMEN -->
     <div class="doc-title-box">
         <h1>PANDUAN PRAKTIS PENGGUNAAN WEBSITE POJOK UMKM</h1>
-        <p>Petunjuk Tata Cara Pemakaian Website &amp; Panduan Pengisian Formulir bagi Pelaku Usaha (UMKM)</p>
+        <p>Petunjuk Tata Cara Pemakaian Website &amp; Panduan Pengisian Formulir bagi Pemilik Usaha (UMKM)</p>
     </div>
 
     <!-- META DATA -->
@@ -270,7 +270,7 @@
         </tr>
         <tr>
             <td class="meta-label">Sasaran Pembaca</td>
-            <td class="meta-val">Pelaku Usaha Mikro Kecil Menengah (UMKM) dan Warga Masyarakat Wonogiri</td>
+            <td class="meta-val">Usaha Mikro Kecil Menengah (UMKM) dan Warga Masyarakat Wonogiri</td>
             <td class="meta-label">Sifat Dokumen</td>
             <td class="meta-val">Buku Petunjuk Operasional (Terbuka untuk Umum)</td>
         </tr>
@@ -281,11 +281,11 @@
     <!-- ============================================================== -->
     <h2 class="chapter-title">Bagian 1: Mengenal Website Pojok UMKM Wonogiri</h2>
     <p style="font-size: 9.5pt; text-align: justify; margin: 4px 0;">
-        Website <strong>Pojok UMKM Wonogiri</strong> adalah layanan internet resmi dari Pemerintah Kabupaten Wonogiri. Website ini dibuat untuk membantu Bapak dan Ibu pelaku usaha agar produk jualannya bisa dikenal oleh masyarakat luas, mudah dicari di peta wilayah Wonogiri, dan mendapatkan bantuan perizinan usaha dari dinas secara gratis.
+        Website <strong>Pojok UMKM Wonogiri</strong> adalah layanan internet resmi dari Pemerintah Kabupaten Wonogiri. Website ini dibuat untuk membantu Bapak dan Ibu pemilik usaha agar produk jualannya bisa dikenal oleh masyarakat luas, mudah dicari di peta wilayah Wonogiri, dan mendapatkan bantuan perizinan usaha dari dinas secara gratis.
     </p>
 
     <div class="tip-box">
-        <strong>Keuntungan bagi Bapak / Ibu Pelaku Usaha:</strong><br>
+        <strong>Keuntungan bagi Bapak / Ibu Pemilik Usaha:</strong><br>
         1. <strong>Toko dan Produk Tampil di Peta Wonogiri:</strong> Pembeli dapat melihat lokasi toko Anda di 25 kecamatan.<br>
         2. <strong>Terhubung Langsung ke WhatsApp:</strong> Pembeli yang tertarik dapat langsung mengklik tombol WhatsApp untuk memesan produk ke nomor HP Anda.<br>
         3. <strong>Bantuan Konsultasi Gratis:</strong> Anda bisa meminta pendampingan izin NIB, P-IRT, Sertifikat Halal, dan kemasan langsung ke petugas dinas.

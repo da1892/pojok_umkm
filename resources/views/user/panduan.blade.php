@@ -965,7 +965,7 @@
                         Alur 5 Langkah Legalitas &amp; Standarisasi UMKM Wonogiri
                     </h2>
                     <p class="text-slate-500 text-xs sm:text-sm mt-0.5">
-                        Tahapan perizinan resmi bagi pelaku usaha Wonogiri: dari izin dasar OSS, sertifikasi halal gratis, standarisasi kemasan BPOM, izin edar SPP-IRT, hingga perlindungan merek dagang DJKI.
+                        Tahapan perizinan resmi bagi usaha di Wonogiri: dari izin dasar OSS, sertifikasi halal gratis, standarisasi kemasan BPOM, izin edar SPP-IRT, hingga perlindungan merek dagang DJKI.
                     </p>
                 </div>
 
@@ -1035,7 +1035,7 @@
                     </span>
                 </div>
                 <p class="text-xs sm:text-sm text-slate-600 leading-relaxed mb-6">
-                    Nomor Induk Berusaha (NIB) merupakan bukti legalitas identitas tunggal bagi seluruh pelaku usaha yang diterbitkan melalui OSS BKPM. NIB berlaku sebagai Tanda Daftar Perusahaan (TDP) dan syarat mutlak pengajuan KUR perbankan.
+                    Nomor Induk Berusaha (NIB) merupakan bukti legalitas identitas tunggal bagi seluruh usaha yang diterbitkan melalui OSS BKPM. NIB berlaku sebagai Tanda Daftar Perusahaan (TDP) dan syarat mutlak pengajuan KUR perbankan.
                 </p>
                 <div class="grid grid-cols-1 md:grid-cols-2 gap-5 bg-slate-50 p-5 rounded-2xl border border-slate-100 text-xs text-slate-700 mb-6">
                     <div>
@@ -1122,7 +1122,7 @@
                     Label kemasan wajib memuat 7 unsur pokok: Nama Produk, Komposisi Bahan, Berat Bersih (Netto), Nama &amp; Alamat Produsen Wonogiri, Nomor P-IRT/BPOM, Tanggal Kedaluwarsa, dan Kode Produksi.
                 </p>
                 <div class="bg-rose-50/60 border border-rose-200 p-4 rounded-2xl text-xs text-rose-900 leading-relaxed">
-                    <strong>Fasilitasi Konsultasi:</strong> Dinas KUKM Wonogiri menyediakan layanan konsultasi desain kemasan gratis bagi pelaku usaha binaan agar siap bersaing di pasar modern.
+                    <strong>Fasilitasi Konsultasi:</strong> Dinas KUKM Wonogiri menyediakan layanan konsultasi desain kemasan gratis bagi usaha binaan agar siap bersaing di pasar modern.
                 </div>
             </div>
 
@@ -1233,11 +1233,11 @@
                 <!-- FAQ 5 -->
                 <div class="faq-item border border-slate-200 rounded-2xl overflow-hidden transition-all duration-200">
                     <button type="button" onclick="toggleFaq(this)" class="w-full text-left p-5 flex items-center justify-between gap-4 bg-white hover:bg-slate-50/80 transition-colors">
-                        <span class="text-xs sm:text-sm font-bold text-slate-900">Apakah pelaku usaha rumahan yang belum memiliki izin NIB boleh bergabung?</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-900">Apakah usaha rumahan yang belum memiliki izin NIB boleh bergabung?</span>
                         <span class="faq-icon text-[#991b1b] font-black text-lg transition-transform duration-200">&plus;</span>
                     </button>
                     <div class="faq-answer hidden px-5 pb-5 pt-1 text-xs sm:text-sm text-slate-600 leading-relaxed border-t border-slate-100 bg-slate-50/40">
-                        <strong>Sangat boleh!</strong> Seluruh pelaku usaha berskala mikro dan rumahan di Wonogiri dapat langsung mendaftar. Tim fasilitator Pojok UMKM justru akan memandu dan mendampingi Anda membuat NIB OSS secara resmi dan gratis sampai terbit.
+                        <strong>Sangat boleh!</strong> Seluruh usaha berskala mikro dan rumahan di Wonogiri dapat langsung mendaftar. Tim fasilitator Pojok UMKM justru akan memandu dan mendampingi Anda membuat NIB OSS secara resmi dan gratis sampai terbit.
                     </div>
                 </div>
 

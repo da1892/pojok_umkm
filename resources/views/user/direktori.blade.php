@@ -11,7 +11,7 @@
             Direktori Resmi UMKM Wonogiri
         </span>
         <h1 class="text-2xl sm:text-3xl font-extrabold text-white mb-1.5 tracking-tight [text-shadow:_0_3px_12px_rgba(0,0,0,0.85)]">
-            Katalog Direktori Pelaku Usaha
+            Katalog Direktori Usaha &amp; UMKM
         </h1>
         <p class="text-xs sm:text-sm text-white max-w-xl mx-auto leading-relaxed [text-shadow:_0_1px_6px_rgba(0,0,0,0.85)] mb-3 font-medium">
             Temukan produk unggulan dan profil pelaku UMKM terdaftar di 25 kecamatan Kabupaten Wonogiri.
@@ -316,7 +316,7 @@
 
                                 <!-- Description (Hidden on mobile to save vertical height) -->
                                 <p class="text-[10.5px] text-slate-500 leading-relaxed line-clamp-2 hidden sm:block">
-                                    {{ $item->description ?? 'Pelaku usaha UMKM terdaftar resmi di Kabupaten Wonogiri dengan berbagai produk berkualitas.' }}
+                                    {{ $item->description ?? 'Usaha UMKM terdaftar resmi di Kabupaten Wonogiri dengan berbagai produk berkualitas.' }}
                                 </p>
 
                                 <!-- Mini Product Preview Thumbnails Strip (Desktop only) -->

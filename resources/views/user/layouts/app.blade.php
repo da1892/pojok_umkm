@@ -96,7 +96,7 @@
                         <a href="/informasi" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('informasi*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Informasi
                         </a>
-                        <a href="{{ request()->is('/') ? '#statistik-agregat' : '/#statistik-agregat' }}" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200">
+                        <a href="/statistik" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap transition-all duration-200 {{ request()->is('statistik*') ? 'bg-red-50 text-[#991b1b] font-bold shadow-2xs border border-red-100/70' : 'text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 font-medium' }}">
                             Statistik
                         </a>
                         <a href="#kontak" onclick="event.preventDefault(); document.getElementById('kontak')?.scrollIntoView({behavior: 'smooth'}); history.pushState(null, null, '#kontak');" class="px-2 xl:px-2.5 2xl:px-3 py-1.5 rounded-xl text-[13px] xl:text-sm whitespace-nowrap font-medium text-slate-600 hover:text-[#991b1b] hover:bg-slate-100/80 transition-all duration-200 cursor-pointer">
@@ -168,8 +168,8 @@
                     <svg class="w-4 h-4 {{ request()->is('informasi*') ? 'text-[#991b1b]' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9.5a2 2 0 00-2-2h-2"/></svg>
                     <span>Informasi</span>
                 </a>
-                <a href="{{ request()->is('/') ? '#statistik-agregat' : '/#statistik-agregat' }}" onclick="document.getElementById('mobile-menu')?.classList.add('hidden');" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all">
-                    <svg class="w-4 h-4 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+                <a href="/statistik" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all {{ request()->is('statistik*') ? 'bg-red-50 text-[#991b1b] shadow-2xs border border-red-100' : 'text-slate-700 hover:bg-slate-50' }}">
+                    <svg class="w-4 h-4 {{ request()->is('statistik*') ? 'text-[#991b1b]' : 'text-slate-400' }}" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
                     <span>Statistik</span>
                 </a>
                 <a href="#kontak" onclick="document.getElementById('mobile-menu')?.classList.add('hidden'); document.getElementById('kontak')?.scrollIntoView({behavior: 'smooth'}); history.pushState(null, null, '#kontak');" class="flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-50 transition-all cursor-pointer">
@@ -226,7 +226,7 @@
                     </div>
                     
                     <p class="text-xs text-red-100/90 leading-relaxed mb-4 max-w-md">
-                        Layanan resmi fasilitasi, kurasi, promosi, dan konsultasi terpadu bagi pelaku usaha kecil, mikro, dan menengah di Kabupaten Wonogiri.
+                        Layanan resmi fasilitasi, kurasi, promosi, dan konsultasi terpadu bagi usaha mikro, kecil, dan menengah (UMKM) di Kabupaten Wonogiri.
                     </p>
 
                     <div class="space-y-2 text-xs text-red-100/90">
@@ -255,6 +255,7 @@
                         <li><a href="/panduan" class="hover:text-[#facc15] transition-colors">Panduan Pengguna</a></li>
                         <li><a href="/konsultasi" class="hover:text-[#facc15] transition-colors">Konsultasi Online</a></li>
                         <li><a href="/informasi" class="hover:text-[#facc15] transition-colors">Agenda Pelatihan</a></li>
+                        <li><a href="/statistik" class="hover:text-[#facc15] transition-colors">Statistik UMKM</a></li>
                     </ul>
                 </div>
 

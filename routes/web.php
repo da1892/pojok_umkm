@@ -20,6 +20,7 @@ Route::get('/direktori-umkm', function() { return redirect()->route('direktori')
 Route::get('/api/peta-umkm', [PublicController::class, 'getMapUmkmData'])->name('api.peta.umkm');
 Route::get('/informasi', [PublicController::class, 'informasi'])->name('informasi');
 Route::get('/informasi/{id}', [PublicController::class, 'showNews'])->name('informasi.show');
+Route::get('/statistik', [PublicController::class, 'statistik'])->name('statistik');
 
 // Info & Panduan Publik (User Guide & Legalitas)
 Route::get('/panduan', [GuideController::class, 'index'])->name('panduan');
@@ -70,7 +71,8 @@ Route::middleware(['auth'])->group(function () {
         // Verifikasi Data
         Route::get('/admin/verifikasi', [AdminController::class, 'verifications'])->name('admin.verifications');
         
-        // Laporan & Statistik Pengunjung
+        // Laporan & Statistik Pengunjung & Statistik Usaha
+        Route::get('/admin/statistik-usaha', [AdminController::class, 'statistikUsaha'])->name('admin.statistik_usaha');
         Route::get('/admin/pengunjung', [AdminController::class, 'visitorStats'])->name('admin.visitors');
         Route::get('/admin/laporan', [AdminController::class, 'visitorStats'])->name('admin.reports');
         

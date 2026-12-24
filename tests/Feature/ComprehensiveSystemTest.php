@@ -29,6 +29,7 @@ class ComprehensiveSystemTest extends TestCase
         $this->get('/katalog')->assertStatus(200);
         $this->get('/direktori')->assertStatus(200);
         $this->get('/informasi')->assertStatus(200);
+        $this->get('/statistik')->assertStatus(200);
         $this->get('/panduan')->assertStatus(200);
         $this->get('/konsultasi')->assertStatus(200);
         $this->get('/login')->assertStatus(200);
@@ -75,6 +76,7 @@ class ComprehensiveSystemTest extends TestCase
             $this->actingAs($this->admin)->get('/admin/toko')->assertStatus(200);
             $this->actingAs($this->admin)->get('/admin/konsultasi')->assertStatus(200);
             $this->actingAs($this->admin)->get('/admin/berita')->assertStatus(200);
+            $this->actingAs($this->admin)->get('/admin/statistik-usaha')->assertStatus(200);
             $this->actingAs($this->admin)->get('/admin/users/unduh-template')->assertStatus(200);
         }
     }

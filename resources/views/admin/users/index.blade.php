@@ -58,7 +58,7 @@
             <div>
                 <p class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Total Pelaku UMKM</p>
                 <h3 class="text-2xl font-black text-slate-900 tracking-tight mt-0.5">{{ number_format($totalUmkmUsers) }}</h3>
-                <p class="text-[11px] text-slate-500 font-medium">Akun pelaku usaha terdaftar</p>
+                <p class="text-[11px] text-slate-500 font-medium">Akun usaha terdaftar</p>
             </div>
         </div>
 
@@ -104,7 +104,7 @@
                 <p class="text-xs sm:text-sm text-slate-500 mt-1">
                     {{ $currentRole === 'admin'
                         ? 'Kelola akun staf dinas yang memiliki akses pengelolaan sistem Pojok UMKM.'
-                        : 'Daftar resmi pelaku usaha mikro Wonogiri yang telah terdaftar di sistem.' }}
+                        : 'Daftar resmi usaha mikro Wonogiri yang telah terdaftar di sistem.' }}
                 </p>
             </div>
 
@@ -269,7 +269,7 @@
                         </td>
 
                         @else
-                        <!-- [UMKM] 1. Pelaku Usaha (Nama & Email, Inisial Avatar) -->
+                        <!-- [UMKM] 1. Pemilik Usaha (Nama & Email, Inisial Avatar) -->
                         <td class="px-4 py-3 align-top">
                             <div class="flex items-start gap-2.5">
                                 <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-[#800000] to-[#b91c1c] text-white flex items-center justify-center font-bold text-xs shadow-2xs shrink-0 ring-2 ring-red-100 mt-0.5">
@@ -333,7 +333,7 @@
                                     $cleanPhone = '62' . substr($cleanPhone, 1);
                                 }
                             @endphp
-                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 transition-all shadow-2xs group" title="Chat WhatsApp Pelaku Usaha">
+                            <a href="https://wa.me/{{ $cleanPhone }}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-xl text-xs font-bold text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200/90 transition-all shadow-2xs group" title="Chat WhatsApp Usaha">
                                 <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="currentColor" viewBox="0 0 24 24"><path d="M12.04 2c-5.46 0-9.91 4.45-9.91 9.91 0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91 0-2.65-1.03-5.14-2.9-7.01A9.816 9.816 0 0012.04 2z"/></svg>
                                 <span>{{ $user->umkmProfile->phone }}</span>
                             </a>

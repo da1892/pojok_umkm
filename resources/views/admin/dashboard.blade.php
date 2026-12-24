@@ -1884,7 +1884,7 @@
                     </div>
                     <div>
                         <span class="font-bold block text-amber-950 mb-0.5">Catatan Terbaca Langsung oleh Pelaku UMKM</span>
-                        Komentar ini akan muncul di dashboard toko agar pelaku usaha dapat memperbaiki berkas atau data yang kurang sebelum mengajukan ulang.
+                        Komentar ini akan muncul di dashboard toko agar pemilik usaha dapat memperbaiki berkas atau data yang kurang sebelum mengajukan ulang.
                     </div>
                 </div>
 
@@ -1988,7 +1988,7 @@
                     </div>
                     <div>
                         <span class="font-bold block text-amber-950 mb-0.5">Catatan Terbaca Langsung oleh Pelaku UMKM</span>
-                        Komentar ini akan muncul di dashboard pemilik UMKM agar pelaku usaha dapat memperbaiki foto, deskripsi, atau rincian produk sebelum mengajukan ulang.
+                        Komentar ini akan muncul di dashboard pemilik UMKM agar pemilik usaha dapat memperbaiki foto, deskripsi, atau rincian produk sebelum mengajukan ulang.
                     </div>
                 </div>
 

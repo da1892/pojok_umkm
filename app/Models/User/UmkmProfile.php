@@ -269,6 +269,14 @@ class UmkmProfile extends Model
     }
 
     /**
+     * Penghubung ke database/schema terpisah statistik_pojok_umkm berdasarkan NIB.
+     */
+    public function statistikPelakuUsaha()
+    {
+        return $this->hasOne(\App\Models\Statistik\PelakuUsaha::class, 'nib', 'nib');
+    }
+
+    /**
      * Mengecek apakah UMKM ini merupakan Binaan Dinas (didaftarkan oleh admin/belum punya device)
      */
     public function getIsBinaanDinasAttribute(): bool
